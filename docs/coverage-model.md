@@ -378,3 +378,23 @@ A-2 Ranger Wing (partner assumption, TBR): a drone overhead within 45 min anywhe
 speakers carry; ranger arrival is a separate clock, reported as curves with draft targets (80% within 4 h, 95% within
 24 h, TBR). No design reaches 80% within 4 h: the last stretch to most villages is on foot.
 
+## Sensor risk (Stage 5, `#design/sensors`)
+
+Brief v3 §11, on the basin grid. `analysis/scripts/sensor_priority.py`: risk_h = likelihood × people exposed × (1 + 1
+inside a protected area); priority = the weighted mean of the normalized risks (equal weights; poaching later).
+
+| Hazard | Likelihood | Exposure | Source |
+| --- | --- | --- | --- |
+| Fire | 656,910 active-fire detections in 2024 (confidence ≥ 50, vegetation fires) | rural and peri-urban people in the cell | NASA FIRMS MODIS country files, all nine countries (`raw/firms/`, 111 MB) |
+| Flood | GDACS flood alerts within 50 km, ×0.4 away from rivers | everyone in the cell and its neighbours | GDACS (hazards.json); HAND not used yet |
+| Mining | miners per cell, ×1.5 where armed presence was reported | rural and peri-urban people plus the miners | IPIS artisanal mining sites 2018 (World Bank Data Catalog mirror, `raw/ipis/`, 0.6 MB; the IPIS server was down) |
+
+2,391 mining sites in 554 cells (349,559 workers), 1,098 of them within 20 km of a protected area. The page turns
+priority zones into sensor counts (assumptions, adjustable): a 50-sensor fire mesh in each of the 60 highest fire-risk
+cells (Silvanet-class: a small fire within 100 m in an hour, about 100 per gateway; satellites cover fire elsewhere),
+a water-level gauge in each of the 150 riskiest river cells, an acoustic sensor and a camera trap pair (×2) at every
+mining site near a protected area, a water-quality probe in the 40 riskiest mining cells on rivers. Default: 3,000 fire
+sensors, 150 gauges, 1,098 acoustic, 1,098 cameras, 33 probes, about $11.0M over 15 years against $15.5M for the
+network's current counts of those types. "Use these counts in the S-3 network" sets the network step's sensor sliders,
+so S3-02 capacity, S3-03 latency and the cost follow. Data gaps: mining covers eastern DRC only; HAND is not in the
+flood score yet.

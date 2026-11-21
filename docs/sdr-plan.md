@@ -38,6 +38,13 @@ step keeping the one before it faintly and animating the links in. Speakers come
 (`site_speakers.py`, hazard-first rollout), stations from the speakers (`stations_from_speakers.py`), and the network
 step uses those stations. Stage 3 (GRID3) replaces the proxy with no page change.
 
+## Stage 5: sensor risk, 2026-11-21
+
+New Design page "Sensor risk" (from the S-3 network step's sensors): fire, flood and mining risk to people per cell
+(FIRMS 2024 for all nine countries, GDACS, IPIS 2018 mining sites, WDPA), priority zones turned into sensor counts that
+can be sent to the network's sensor sliders. Default proposal $11.0M over 15 years for fire, gauge, acoustic, camera
+and water-quality sensors.
+
 ## Stage 4: ranger reach, 2026-11-21
 
 New Design page "Ranger reach" (from What's at a station): REACH(T) for 30 min, 1 h, 4 h and 24 h from the major hubs,

@@ -3,9 +3,10 @@
 //          the sound, and the scale check that shows why village speakers alone cannot carry it
 //   sound  How far a voice carries: the acoustic model, live, with the sound profile out of a village into forest
 // Later stages add where speakers go, who looks after them, ranger reach and sensors (docs/sdr-plan.md).
-import { D, geo as geoData, coverage as coverageData, rounds as roundsData, reach as reachData, grid as gridData, pop as popData } from '../v2/data.js';
+import { D, geo as geoData, coverage as coverageData, rounds as roundsData, reach as reachData, grid as gridData, pop as popData, sensorPriority as sensorData } from '../v2/data.js';
 import { roundsStep } from './rounds.js';
 import { reachStep } from './reach.js';
+import { sensorsStep } from './sensors.js';
 import { el, seg, tag, fmt, sv, svText, chartBlock, card, showTip, hideTip, kv } from '../v2/ui.js';
 import { reqBy } from '../content.js';
 import { stepBar } from '../steps.js';
@@ -39,7 +40,7 @@ export function mount(host, step = 'hear') {
     <div class="cv" data-step="${step}">
       <header class="co-head">
         <div><div class="pv-eyebrow">Design · the alerting chain</div>
-          <h2 class="co-title"><span class="cv-t-hear">Who must hear the alert</span><span class="cv-t-sound">How far a voice carries</span><span class="cv-t-rounds">A year of crew rounds</span><span class="cv-t-reach">How fast rangers reach people</span></h2></div>
+          <h2 class="co-title"><span class="cv-t-hear">Who must hear the alert</span><span class="cv-t-sound">How far a voice carries</span><span class="cv-t-rounds">A year of crew rounds</span><span class="cv-t-reach">How fast rangers reach people</span><span class="cv-t-sensors">Where sensors protect the most people</span></h2></div>
         <div class="co-stepbar">${stepBar(step)}</div>
       </header>
       <div class="cv-body"></div>
@@ -47,7 +48,7 @@ export function mount(host, step = 'hear') {
   render();
 }
 export function setStep(step) {
-  if (!root || !['hear', 'sound', 'rounds', 'reach'].includes(step)) return;
+  if (!root || !['hear', 'sound', 'rounds', 'reach', 'sensors'].includes(step)) return;
   S.step = step;
   $('.cv').dataset.step = step;
   $('.co-stepbar').innerHTML = stepBar(step);
@@ -59,7 +60,13 @@ export function refit() { if (root) render(); }
 function render() {
   if (S.step === 'rounds') { roundsPage(); return; }
   if (S.step === 'reach') { reachPage(); return; }
+  if (S.step === 'sensors') { sensorsPage(); return; }
   fill($('.cv-body'), S.step === 'sound' ? soundStep() : hearStep());
+}
+async function sensorsPage() {
+  if (!$('.cv-body .rd')) fill($('.cv-body'), el('p', { class: 'cv-note', text: 'Loading the risk map…' }));
+  const [R, geo, grid, pop] = await Promise.all([sensorData(), geoData(), gridData(), popData(2041)]);
+  if (S.step === 'sensors') fill($('.cv-body'), sensorsStep({ R, geo, grid, pop, render }));
 }
 async function reachPage() {
   if (!$('.cv-body .rd')) fill($('.cv-body'), el('p', { class: 'cv-note', text: 'Loading the travel times…' }));

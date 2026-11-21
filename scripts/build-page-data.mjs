@@ -90,6 +90,8 @@ if (spk && sts) {
 if (fs.existsSync(new URL('rounds.json', SRC))) write('rounds.json', read('rounds.json'));
 // Ranger reach: travel time from the nearest major hub, curves and bands (reachability.py).
 if (fs.existsSync(new URL('reach.json', SRC))) write('reach.json', read('reach.json'));
+// Sensor risk per cell and the inputs for the sensor proposal (sensor_priority.py).
+if (fs.existsSync(new URL('sensor_priority.json', SRC))) write('sensor_priority.json', read('sensor_priority.json'));
 
 const st = read('stations.json');
 for (const y of pop.years) {

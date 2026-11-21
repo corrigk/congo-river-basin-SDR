@@ -150,6 +150,7 @@ export function setStep(step) {
   if (step !== was && ['alerts', 'stations', 'kit', 'what'].includes(step)) map?.play(step);
   $('.co').dataset.step = step;
   $('.co-stepbar').innerHTML = stepBar(step);
+  if (step === 'what' && SHARED.sensorsNew) { Object.assign(S.sensors, SHARED.sensorsNew); SHARED.sensorsNew = null; ctl.sensors?.forEach(s => s.sync()); update(); }
   renderLegend();
   map?.describe(R);
   map?.sync(S);
@@ -269,7 +270,8 @@ function buildWhat() {
     group('Under the canopy', ctl.repeaters.node, toggle('Raised antennas on fixed sensors', 'raised', '≈$40 each')),
     group('Database nodes', ctl.nodes, ctl.nodeNote),
     group('Space and backhaul', ctl.leo, toggle('GEO broadcast payload', 'geo'), toggle('Starlink at stations and nodes', 'starlink'), toggle('Micro-hydro at river stations', 'hydro')),
-    el('details', { class: 'co-group co-sensors' }, el('summary', {}, el('span', { class: 'co-h', text: 'Sensors' }), ctl.sensorSum), ...ctl.sensors.map(s => s.node)),
+    el('details', { class: 'co-group co-sensors' }, el('summary', {}, el('span', { class: 'co-h', text: 'Sensors' }), ctl.sensorSum), ...ctl.sensors.map(s => s.node),
+      el('button', { class: 'v2-link', 'data-co-step': 'sensors', text: 'Where sensors protect the most people →' })),
     group('Failure case', ctl.fail),
     el('button', { class: 'v2-link co-reset', onclick: resetDesign, text: 'Reset to the baseline design' }),
     el('p', { class: 'co-foot' }, tag('Assumptions'), ' radii, canopy shares, capacity and costs · ', tag('Proposed allocation, TBR'), ' latency split · method: ',

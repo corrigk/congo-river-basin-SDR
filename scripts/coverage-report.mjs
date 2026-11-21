@@ -46,6 +46,8 @@ for (const b of ['high', 'base', 'low']) console.log(`  ${b.padEnd(4)}: voice ${
 console.log(`  rollout: first tenth mean hazard ${SP.rollout.first_tenth_mean_hazard} vs ${SP.rollout.all_mean_hazard} for all speakers`);
 console.log(`  by year: ${Object.entries(SP.by_year).map(([y, v]) => `${y} ${v.t1.toLocaleString('en-US')}`).join(', ')}`);
 
+const SPR = read('analysis/data/sensor_priority.json');
+console.log(`\n== Sensor risk (sensor_priority.py): ${SPR.stats.fire_detections.toLocaleString('en-US')} fire detections (${SPR.stats.fire_files.length} countries), ${SPR.stats.flood_alerts} flood alerts, ${SPR.stats.mining_sites.toLocaleString('en-US')} mining sites in ${SPR.stats.mining_cells} cells (${SPR.stats.mining_workers.toLocaleString('en-US')} workers), ${SPR.stats.mining_sites_near_pa.toLocaleString('en-US')} near protected areas`);
 const RC = read('analysis/data/reach.json');
 console.log('\n== Ranger reach (reachability.py): share of rural and peri-urban people within T of the nearest station, 2041');
 for (const [k, c] of Object.entries(RC.curves)) { if (k === 'hubs_drone') continue; console.log(`  ${k.padEnd(9)} ${String(c.n.at(-1)).padStart(5)} stations: ${RC.T_min.map(t => `${t >= 60 ? `${t / 60} h` : `${t} min`} ${(c[`target_${t}`].at(-1) * 100).toFixed(1)}%`).join(', ')}; needed ${JSON.stringify(RC.needed[k])}`); }

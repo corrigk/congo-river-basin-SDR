@@ -180,6 +180,14 @@
   "seasons_alsdorf2016": {
    "title": "Alsdorf, D. et al. (2016) Opportunities for hydrologic research in the Congo Basin. Reviews of Geophysics 54: 378-409 (river regimes, estimate)",
    "url": "https://doi.org/10.1002/2016RG000517"
+  },
+  "firms_2024_all": {
+   "title": "NASA FIRMS MODIS C6.1 active fires 2024, country files for the nine basin countries (open, no account)",
+   "url": "https://firms.modaps.eosdis.nasa.gov/data/country/"
+  },
+  "ipis_asm_2018": {
+   "title": "IPIS artisanal mining sites in eastern DRC, 2018 release (CC BY 4.0, World Bank Data Catalog mirror 0038469)",
+   "url": "https://datacatalog.worldbank.org/search/dataset/0038469"
   }
  }
 }
