@@ -38,6 +38,14 @@ step keeping the one before it faintly and animating the links in. Speakers come
 (`site_speakers.py`, hazard-first rollout), stations from the speakers (`stations_from_speakers.py`), and the network
 step uses those stations. Stage 3 (GRID3) replaces the proxy with no page change.
 
+## Stage 4: ranger reach, 2026-11-21
+
+New Design page "Ranger reach" (from What's at a station): REACH(T) for 30 min, 1 h, 4 h and 24 h from the major hubs,
+the isochrone map, curves as stations are added for three designs, the stations each draft target needs, and partner
+assumptions (A-3 River Lift, A-2 drones). Major hubs: 50% of rural and peri-urban people within 4 h, 99% within 24 h;
+270 hubs give 95% within 24 h; 80% within 4 h is not reached by any design. Next: Stage 5 (sensor risk) and Stage 2
+(infrastructure, gap classes), which need downloads; then Stage 6.
+
 ## Seasons, 2026-11-21
 
 Rains slow unpaved roads and forest paths, low water slows boats, by latitude zone (seasons.json, estimate). Routine

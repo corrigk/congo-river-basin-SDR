@@ -46,6 +46,10 @@ for (const b of ['high', 'base', 'low']) console.log(`  ${b.padEnd(4)}: voice ${
 console.log(`  rollout: first tenth mean hazard ${SP.rollout.first_tenth_mean_hazard} vs ${SP.rollout.all_mean_hazard} for all speakers`);
 console.log(`  by year: ${Object.entries(SP.by_year).map(([y, v]) => `${y} ${v.t1.toLocaleString('en-US')}`).join(', ')}`);
 
+const RC = read('analysis/data/reach.json');
+console.log('\n== Ranger reach (reachability.py): share of rural and peri-urban people within T of the nearest station, 2041');
+for (const [k, c] of Object.entries(RC.curves)) { if (k === 'hubs_drone') continue; console.log(`  ${k.padEnd(9)} ${String(c.n.at(-1)).padStart(5)} stations: ${RC.T_min.map(t => `${t >= 60 ? `${t / 60} h` : `${t} min`} ${(c[`target_${t}`].at(-1) * 100).toFixed(1)}%`).join(', ')}; needed ${JSON.stringify(RC.needed[k])}`); }
+console.log(`  A-2 drones within ${RC.drone_km} km of a major hub: ${(RC.curves.hubs_drone.target.at(-1) * 100).toFixed(1)}% (partner assumption)`);
 const HB = read('analysis/data/hubs.json');
 console.log(`\n== Major and minor ranger hubs (hubs_from_speakers.py): ${HB.service_hubs.toLocaleString('en-US')} day-trip areas of ${HB.t_local_h} h`);
 for (const [td, rows] of Object.entries(HB.sweep)) { const r0 = rows.find(r => r.X >= HB.default.X) || rows.at(-1); console.log(`  ${td.padStart(2)} h to a minor hub, X ${r0.X}: ${r0.majors} major (${Object.entries(r0.major_types).map(([t, n]) => `${t} ${n}`).join(', ')}), ${r0.minors} minor + ${r0.village_stays} village stays; day trips ${Math.round(r0.share_direct * 100)}%`); }

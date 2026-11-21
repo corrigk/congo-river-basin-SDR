@@ -355,3 +355,26 @@ the teams, and "Right now" the season and the speed of roads, paths and boats. W
 add 15 to 24% to the showcase hubs' travel; planning helps less in the simulation than in the cost model, because
 packing the routine stays into half the year pushes some of them into the harder months. The road showcase hub (716
 speakers, 28 places) runs at 125% of its duty days: one hub can need more than the design's average crews.
+
+## Ranger reach (Stage 4, `#design/reach`)
+
+Brief v3 §10. REACH(T) = share of the target population within T of the nearest **staffed** ranger station, for
+T = 30 min, 1 h, 4 h and 24 h. Rangers leave from the major hubs (minor hubs are empty most of the time).
+`analysis/scripts/reachability.py` runs the SRR travel model (boat 25 km/h, road 30, foot 3; 14 km cells, travel inside
+a cell taken as zero, so "30 min" is about the same cell) from each design's stations, in the order the design opens
+them, and writes `analysis/data/reach.json`: the curves, the stations each target needs and every cell's band. Target
+population: rural and peri-urban people, 2041 (urban centres excluded); everyone is reported too. Seasons are not
+applied here.
+
+| Design (2041, rural and peri-urban) | Stations | ≤ 30 min | ≤ 1 h | ≤ 4 h | ≤ 24 h | Stations for 95% ≤ 24 h | 80% ≤ 4 h |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Hub design, major hubs | 792 | 11% | 17% | 50% | 99% | 270 | not reached |
+| + A-3 River Lift (boats 45 km/h) | 792 | 14% | 19% | 53% | 99% | 264 | not reached |
+| Every site a full station | 1,061 | 17% | 24% | 57% | 97% | 496 | not reached |
+| SRR coverage stations (mix) | 400 | 20% | 29% | 54% | 94% | not reached | not reached |
+
+A-2 Ranger Wing (partner assumption, TBR): a drone overhead within 45 min anywhere within 60 km of a major hub covers
+96% of people, but that is eyes on, not a ranger arriving. The 10-minute requirement is for the alert, which the
+speakers carry; ranger arrival is a separate clock, reported as curves with draft targets (80% within 4 h, 95% within
+24 h, TBR). No design reaches 80% within 4 h: the last stretch to most villages is on foot.
+

@@ -88,6 +88,8 @@ if (spk && sts) {
 
 // Crew rounds: showcase major hubs and their routes (rounds_routes.py, run by hubs_from_speakers.py).
 if (fs.existsSync(new URL('rounds.json', SRC))) write('rounds.json', read('rounds.json'));
+// Ranger reach: travel time from the nearest major hub, curves and bands (reachability.py).
+if (fs.existsSync(new URL('reach.json', SRC))) write('reach.json', read('reach.json'));
 
 const st = read('stations.json');
 for (const y of pop.years) {
