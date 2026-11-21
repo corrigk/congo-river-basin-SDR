@@ -389,7 +389,7 @@ inside a protected area); priority = the weighted mean of the normalized risks (
 | Flood | GDACS flood alerts within 50 km, ×0.4 away from rivers | everyone in the cell and its neighbours | GDACS (hazards.json); HAND not used yet |
 | Mining | miners per cell, ×1.5 where armed presence was reported | rural and peri-urban people plus the miners | IPIS artisanal mining sites 2018 (World Bank Data Catalog mirror, `raw/ipis/`, 0.6 MB; the IPIS server was down) |
 
-2,391 mining sites in 554 cells (349,559 workers), 1,098 of them within 20 km of a protected area. The page turns
+2,391 mining sites in 554 cells (349,559 workers), 549 of them within 20 km of a protected area. The page turns
 priority zones into sensor counts (assumptions, adjustable): a 50-sensor fire mesh in each of the 60 highest fire-risk
 cells (Silvanet-class: a small fire within 100 m in an hour, about 100 per gateway; satellites cover fire elsewhere),
 a water-level gauge in each of the 150 riskiest river cells, an acoustic sensor and a camera trap pair (×2) at every
