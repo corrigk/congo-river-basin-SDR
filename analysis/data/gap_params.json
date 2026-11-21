@@ -1,0 +1,13 @@
+{
+ "_note": "Gap classes for every village speaker (brief v3 §8.2). Rules and costs are TBR estimates; the speaker cost they replace is the flat installed cost in acoustic_params.json (t1_installed_usd, base $3,000).",
+ "mount_km": {"base": 0.25, "basis": "estimate", "note": "The brief's rule is 100 m; 250 m here because a speaker's position is its settlement block's centre, not the exact mount"},
+ "mount_power_km": {"base": 0.5, "basis": "estimate", "note": "A mountable building counts as powered when an observed power line passes within 500 m"},
+ "grid_km": {"base": 1.0, "basis": "brief", "note": "New mast near power: within 1 km of an observed or predicted MV line"},
+ "classes": {
+  "A": {"label": "Mount on an existing tall structure with power", "usd": 1500, "basis": "estimate", "note": "Bracket, cabling, power supply, speaker and receiver"},
+  "B": {"label": "Mount on an existing structure, add solar", "usd": 2500, "basis": "estimate", "note": "Speaker, receiver and a solar kit"},
+  "C": {"label": "New mast near power", "usd": 3000, "basis": "estimate", "note": "Mast, speaker, receiver and a grid drop or small solar"},
+  "D": {"label": "New mast, off-grid", "usd": 3600, "basis": "estimate", "note": "Mast, speaker, receiver, full solar and battery"},
+  "E": {"label": "At a major ranger hub", "usd": 0, "basis": "estimate", "note": "In the hub's compound; already costed with the hub (its loudspeaker or tower)"}
+ }
+}

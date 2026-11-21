@@ -398,3 +398,36 @@ sensors, 150 gauges, 1,098 acoustic, 1,098 cameras, 33 probes, about $11.0M over
 network's current counts of those types. "Use these counts in the S-3 network" sets the network step's sensor sliders,
 so S3-02 capacity, S3-03 latency and the cost follow. Data gaps: mining covers eastern DRC only; HAND is not in the
 flood score yet.
+
+## Existing infrastructure and the gap table (Stage 2, `#research/gaps`)
+
+Brief v3 §8, on the Research tab (from Today: "What exists, and what fills the gap"). Raw data, 2.7 GB, kept outside
+OneDrive in `C:/Users/kevin/sdr-raw` (`SDR_RAW`): OpenStreetMap country extracts from Geofabrik for the nine basin
+countries (ODbL, 1.9 GB), the gridfinder predicted MV grid (Arderne et al. 2020, CC BY 4.0, Zenodo 3628142, 725 MB)
+and HydroRIVERS Africa (108 MB).
+
+`analysis/scripts/build_infrastructure.py` keeps what is in the basin's cells: **14,393 km of mapped power lines**
+(OSM), **73,390 km of predicted MV grid** (gridfinder, about 75% accurate), 147,525 km of roads (77,195 km trunk to
+secondary), 43,262 km of navigable rivers (mean flow over 100 m³/s), **1,048 masts and towers** and **35,160 schools,
+health sites and places of worship**. It writes simplified layers for the page (`infrastructure_layers.json`, lines
+at about 1 km) and full detail, lines filled in every 200 m, for the classification (`raw/infra/infra.npz`).
+
+`analysis/scripts/classify_gap.py` gives every village speaker (`site_speakers.py` now also saves their places,
+`raw/infra/speaker_points.npz`; speakers.json unchanged) a class, rules and costs in `analysis/data/gap_params.json`
+(TBR):
+
+| Class | Rule | Each | Speakers | Total |
+| --- | --- | --- | --- | --- |
+| A. Mount on a powered structure | a mast or tower, or a school / health site / place of worship with a power line within 500 m, within 250 m | $1,500 | 166 | $0.2M |
+| B. Mount, add solar | a school, health site or place of worship within 250 m | $2,500 | 2,782 | $7.0M |
+| C. New mast near power | an observed or predicted MV line within 1 km | $3,000 | 25,979 | $77.9M |
+| D. New mast, off-grid | everything else | $3,600 | 117,411 | $422.7M |
+| E. At a major hub | the speaker nearest each major hub | in the hub | 739 | 0 |
+| **All** | | | **147,077** | **$508M** (flat $3,000: $441M) |
+
+**2.5% of speakers can reuse something that exists; 80% need a new off-grid mast.** The grid and the mapped tall
+structures reach few villages; the DRC is 3% reuse, the others 1-2%. Two reasons it is a lower bound: OSM is far from
+complete in rural DRC, and a speaker's place is its settlement block's centre (hence 250 m instead of the brief's
+100 m). Cell towers from OpenCelliD need the team's free API key (in `.env`); until then masts and towers come from
+OSM. GSMA (2025) puts DRC mobile coverage at 2G 77%, 3G 68%, 4G 57% of people.
+

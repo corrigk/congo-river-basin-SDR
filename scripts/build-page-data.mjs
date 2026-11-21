@@ -92,6 +92,8 @@ if (fs.existsSync(new URL('rounds.json', SRC))) write('rounds.json', read('round
 if (fs.existsSync(new URL('reach.json', SRC))) write('reach.json', read('reach.json'));
 // Sensor risk per cell and the inputs for the sensor proposal (sensor_priority.py).
 if (fs.existsSync(new URL('sensor_priority.json', SRC))) write('sensor_priority.json', read('sensor_priority.json'));
+// Existing infrastructure layers and every speaker's gap class (build_infrastructure.py, classify_gap.py).
+for (const f of ['infrastructure_layers.json', 'gaps.json']) if (fs.existsSync(new URL(f, SRC))) write(f, read(f));
 
 const st = read('stations.json');
 for (const y of pop.years) {

@@ -579,6 +579,7 @@ function renderToday() {
       el('b', { text: `${fmt(T.peoplePct)}% → ${R.geoUp ? '100' : fmt(T.peoplePct)}%` }),
       el('span', { text: R.geoUp ? `of people can be warned: ${fmt(gain)} million more people, with field data arriving ${fmt((TODAY.syncDays[0] * 1440) / R.metrics.p95Fast, 0)}–${fmt((TODAY.syncDays[1] * 1440) / R.metrics.p95Fast, 0)}× faster` : 'of people can be warned: turn the GEO payload back on to see the gain' })),
     compareCard(),
+    el('div', { class: 'co-chain' }, el('button', { class: 'sd-btn', 'data-co-step': 'gaps', text: 'What exists, and what fills the gap →' }), el('span', { text: 'Power lines, roads, rivers, masts and buildings from OpenStreetMap and gridfinder, and what each village speaker needs to be installed.' })),
     el('p', { class: 'co-foot' }, '* modeled proxy · the other figures are the RFP\'s, for Central and West Africa.'));
 }
 

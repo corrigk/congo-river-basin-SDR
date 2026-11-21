@@ -42,11 +42,11 @@ function readHash() {
   if (tab === 'design') { state.tab = 'design'; state.step = stepOfHash(sub) || 'alerts'; return; }
   if (tab === 'conops' && sub === 'what') { state.tab = 'design'; state.step = 'what'; return; }
   state.tab = 'research';
-  state.step = sub === 'today' ? 'today' : 'why';
+  state.step = sub === 'today' ? 'today' : sub === 'gaps' ? 'gaps' : 'why';
 }
 function writeHash() {
   const h = state.tab === 'trades' ? `#trades${state.sdrSlide != null ? `/present/${state.sdrSlide + 1}` : ''}`
-    : state.tab === 'design' ? `#design${state.step === 'alerts' ? '' : `/${hashOf(state.step)}`}` : `#research${state.step === 'today' ? '/today' : ''}`;
+    : state.tab === 'design' ? `#design${state.step === 'alerts' ? '' : `/${hashOf(state.step)}`}` : `#research${state.step === 'why' ? '' : `/${state.step}`}`;
   if (location.hash !== h) history.replaceState(null, '', h);
 }
 addEventListener('hashchange', () => { readHash(); render(); });

@@ -176,6 +176,7 @@ def main():
         n, heard = site(pop, pk, area[band], cut[band])
         sel = use_proxy & ~cen
         n = np.where(sel, n, 0); heard = np.where(sel, heard, 0)
+        m_ = n > 0; run.pts_p = (plon[keep][m_], plat[keep][m_], n[m_])   # proxy speakers: pixel centres (for the gap classes)
         t2p = np.where(sel & (n == 0), pop, 0)
         c_t1 += np.bincount(kc, weights=n, minlength=ncell); c_h += np.bincount(kc, weights=heard, minlength=ncell)
         c_t2p += np.bincount(kc, weights=t2p, minlength=ncell); c_t2 += np.bincount(kc, weights=t2p, minlength=ncell) / per_village
@@ -187,6 +188,7 @@ def main():
             site_b = ~bcen
             ii, nn, hh, cov = greedy_blocks(bxy[site_b], bp[site_b], barea[site_b], r[band] / 1000, cut[band])
             idx = np.nonzero(site_b)[0]
+            run.pts_b = (B["lon"][idx[ii]], B["lat"][idx[ii]], nn)   # speakers on GRID3 blocks (for the gap classes)
             cs = bcell[idx[ii]]
             c_t1 += np.bincount(cs, weights=nn, minlength=ncell); c_h += np.bincount(cs, weights=hh, minlength=ncell)
             units.append(np.c_[cs, nn, hh])
@@ -202,7 +204,14 @@ def main():
     for y in P["years"]:
         y = str(y)
         f = float(np.sum(P["pop"][y])) / wp_total             # the 2020 pattern scaled to each year's total
+        run.pts_p = run.pts_b = None
         c_t1, c_h, c_t2, c_t2p, c_u, units = run(f, "base")
+        if y == YEAR:   # every speaker's place, for classify_gap.py (raw, not committed)
+            parts = [x for x in (run.pts_b, run.pts_p) if x is not None]
+            os.makedirs(os.path.join(HERE, "..", "raw", "infra"), exist_ok=True)
+            np.savez_compressed(os.path.join(HERE, "..", "raw", "infra", "speaker_points.npz"),
+                                lon=np.concatenate([x[0] for x in parts]).astype(float), lat=np.concatenate([x[1] for x in parts]).astype(float),
+                                n=np.concatenate([x[2] for x in parts]).astype(float), grid3=np.concatenate([np.full(len(x[0]), i == 0 and run.pts_b is not None) for i, x in enumerate(parts)]))
         design = U["by_year"][y]["town_periurban"] + U["by_year"][y]["rural"]
         years[y] = {"t1": int(round(c_t1.sum())), "t1_heard": int(c_h.sum()), "t2": int(round(c_t2.sum())),
                     "t2_pop": int(c_t2p.sum()), "urban_pop": int(c_u.sum()), "design_pop": int(design),

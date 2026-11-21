@@ -46,6 +46,9 @@ for (const b of ['high', 'base', 'low']) console.log(`  ${b.padEnd(4)}: voice ${
 console.log(`  rollout: first tenth mean hazard ${SP.rollout.first_tenth_mean_hazard} vs ${SP.rollout.all_mean_hazard} for all speakers`);
 console.log(`  by year: ${Object.entries(SP.by_year).map(([y, v]) => `${y} ${v.t1.toLocaleString('en-US')}`).join(', ')}`);
 
+const GPS = read('analysis/data/gaps.json'), INF = read('analysis/data/infrastructure_layers.json');
+console.log(`\n== Existing infrastructure (build_infrastructure.py): power observed ${INF.stats.power_observed_km.toLocaleString('en-US')} km, predicted ${INF.stats.power_predicted_km.toLocaleString('en-US')} km, roads ${INF.stats.roads_km.toLocaleString('en-US')} km, rivers ${INF.stats.rivers_km.toLocaleString('en-US')} km, ${INF.stats.towers} masts and towers, structures ${JSON.stringify(INF.stats.structures)}`);
+console.log(`== Gap classes (classify_gap.py): ${Object.entries(GPS.totals).map(([k, v]) => `${k} ${v.toLocaleString('en-US')}`).join(', ')}; reuse ${(GPS.reuse * 100).toFixed(1)}%; $${(GPS.usd / 1e6).toFixed(0)}M (flat $${(GPS.usd_flat / 1e6).toFixed(0)}M)`);
 const SPR = read('analysis/data/sensor_priority.json');
 console.log(`\n== Sensor risk (sensor_priority.py): ${SPR.stats.fire_detections.toLocaleString('en-US')} fire detections (${SPR.stats.fire_files.length} countries), ${SPR.stats.flood_alerts} flood alerts, ${SPR.stats.mining_sites.toLocaleString('en-US')} mining sites in ${SPR.stats.mining_cells} cells (${SPR.stats.mining_workers.toLocaleString('en-US')} workers), ${SPR.stats.mining_sites_near_pa.toLocaleString('en-US')} near protected areas`);
 const RC = read('analysis/data/reach.json');

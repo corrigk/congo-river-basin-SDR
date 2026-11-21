@@ -38,6 +38,13 @@ step keeping the one before it faintly and animating the links in. Speakers come
 (`site_speakers.py`, hazard-first rollout), stations from the speakers (`stations_from_speakers.py`), and the network
 step uses those stations. Stage 3 (GRID3) replaces the proxy with no page change.
 
+## Stage 2: infrastructure and gap classes, 2026-11-21
+
+New Research page "Infrastructure & gaps" (from Today): OSM power lines, roads, masts and towers, schools, health and
+worship sites, the gridfinder predicted grid and navigable rivers, with every village speaker's gap class. 2.5% of
+speakers can reuse something; 80% need a new off-grid mast; installing them all costs about $508M (flat $3,000:
+$441M). Cell towers wait for an OpenCelliD key. Next: Stage 6 (integrate, checks, offline).
+
 ## Stage 5: sensor risk, 2026-11-21
 
 New Design page "Sensor risk" (from the S-3 network step's sensors): fire, flood and mining risk to people per cell
