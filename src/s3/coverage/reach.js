@@ -16,11 +16,8 @@ export function reachStep({ R, geo, grid, pop, cov, render }) {
   const bands = V.show === 'lift' ? R.bands.lift : R.bands.alone, drone = R.bands.drone;
   const cur = V.show === 'lift' && V.design === 'hubs' ? R.curves.hubs_lift : R.curves[V.design];
   const at = (c, t) => c[`${V.pop}_${t}`].at(-1);
-  // people per band for the map's design (the hub design)
-  const target = pop.map((p, k) => Math.max(0, p - (cov.cells.urban[k] || 0)));
-  const P = V.pop === 'target' ? target : pop, tot = P.reduce((a, b) => a + b, 0);
-  const inBand = [0, 0, 0, 0, 0]; let inDrone = 0;
-  for (let k = 0; k < P.length; k++) { inBand[+bands[k]] += P[k]; if (drone[k] === '1') inDrone += P[k]; }
+  // people per band for the map's design (the hub design): shares from reachability.py; the map shades populated cells
+  const P = pop, bandShare = R.band_share[`${V.show === 'lift' ? 'lift' : 'alone'}_${V.pop}`], droneShare = R.band_share[`drone_${V.pop}`];
 
   function draw() {
     const dpr = devicePixelRatio || 1, W = cv.clientWidth || 600, H = cv.clientHeight || 460;
@@ -55,7 +52,7 @@ export function reachStep({ R, geo, grid, pop, cov, render }) {
     let best = -1, bd = 1e9;
     for (let k = 0; k < grid.i.length; k++) { if (P[k] <= 0) continue; const g = grid.i[k], [x, y] = px(grid.lon0 + (g % grid.nx) * grid.res_deg, grid.lat0 + Math.floor(g / grid.nx) * grid.res_deg), d = Math.hypot(x - mx, y - my); if (d < bd) { bd = d; best = k; } }
     if (best < 0 || bd > cv._cell * 1.2) { hideTip(); return; }
-    showTip(ev, [el('b', { text: V.show === 'drone' ? (drone[best] === '1' ? 'A drone overhead within 45 min' : 'Beyond the drones') : `Rangers ${BANDS[+bands[best]][0]}` }), el('div', { text: `${fmt(P[best])} ${V.pop === 'target' ? 'rural and peri-urban people' : 'people'} (2041)` }), el('div', { class: 'k', text: '14 km cell, SRR travel model' })]);
+    showTip(ev, [el('b', { text: V.show === 'drone' ? (drone[best] === '1' ? 'A drone overhead within 45 min' : 'Beyond the drones') : `Rangers ${BANDS[+bands[best]][0]}` }), el('div', { text: `${fmt(P[best])} people (2041)` }), el('div', { class: 'k', text: '14 km cell, SRR travel model' })]);
   });
   cv.addEventListener('pointerleave', hideTip);
 
@@ -82,8 +79,8 @@ export function reachStep({ R, geo, grid, pop, cov, render }) {
   const need = R.needed[V.show === 'lift' && V.design === 'hubs' ? 'hubs_lift' : V.design];
   const kpi = (b, t) => el('div', {}, el('b', { text: b }), el('span', { text: t }));
   const legend = el('div', { class: 'sd-legend' }, V.show === 'drone'
-    ? [el('span', {}, el('i', { style: 'background:var(--s3)' }), `A-2 drone overhead within 45 min (${fmt((inDrone / tot) * 100, 0)}% of people)`), el('span', {}, el('i', { style: 'background:var(--rust-hi);opacity:.45' }), 'beyond')]
-    : BANDS.map(([l, c], i) => el('span', {}, el('i', { style: `background:var(${c})` }), `${l} · ${fmt((inBand[i] / tot) * 100, 0)}%`)));
+    ? [el('span', {}, el('i', { style: 'background:var(--s3)' }), `A-2 drone overhead within 45 min (${fmt(droneShare * 100, 0)}% of people)`), el('span', {}, el('i', { style: 'background:var(--rust-hi);opacity:.45' }), 'beyond')]
+    : BANDS.map(([l, c], i) => el('span', {}, el('i', { style: `background:var(${c})` }), `${l} · ${fmt(bandShare[i] * 100, 0)}%`)));
   const node = el('div', { class: 'rd' },
     el('div', { class: 'rd-ctl' },
       el('div', { class: 'rd-opt' }, el('span', { text: 'Who gets there' }), seg([['alone', 'Rangers'], ['lift', '+ A-3 River Lift'], ['drone', 'A-2 drones overhead']], V.show, v => { V.show = v; render(); }, 'Who gets there')),

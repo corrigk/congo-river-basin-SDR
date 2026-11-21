@@ -108,6 +108,10 @@ def main():
             out["curves"]["hubs_drone"] = dr
             band = lambda b: "".join(str(next((i for i, t in enumerate(TS) if v <= t), 4)) for v in b)
             out["bands"] = {"alone": band(best), "lift": band(bestL), "drone": "".join("1" if v else "0" for v in near)}
+            # people in each band (the map's legend), so the page prints the same shares as this script
+            share = lambda b, p: [round(float(p[np.array([int(c) for c in b]) == i].sum() / p.sum()), 4) for i in range(5)]
+            out["band_share"] = {f"{v}_{k}": share(out["bands"][v], p) for v in ("alone", "lift") for k, p in pops.items()}
+            out["band_share"].update({f"drone_{k}": round(float(p[near].sum() / p.sum()), 4) for k, p in pops.items()})
             out["hubs_n"] = len(cells)
         last = {t: cur[f"target_{t}"][-1] for t in TS}
         print(f"{name:5}: {len(cells):5} stations; REACH 30 min {last[30]:.1%}, 1 h {last[60]:.1%}, 4 h {last[240]:.1%}, 24 h {last[1440]:.1%}; needed {out['needed'][name]}")

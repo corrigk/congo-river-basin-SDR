@@ -374,7 +374,7 @@ applied here.
 | SRR coverage stations (mix) | 400 | 20% | 29% | 54% | 94% | not reached | not reached |
 
 A-2 Ranger Wing (partner assumption, TBR): a drone overhead within 45 min anywhere within 60 km of a major hub covers
-96% of people, but that is eyes on, not a ranger arriving. The 10-minute requirement is for the alert, which the
+95% of people, but that is eyes on, not a ranger arriving. The 10-minute requirement is for the alert, which the
 speakers carry; ranger arrival is a separate clock, reported as curves with draft targets (80% within 4 h, 95% within
 24 h, TBR). No design reaches 80% within 4 h: the last stretch to most villages is on foot.
 
