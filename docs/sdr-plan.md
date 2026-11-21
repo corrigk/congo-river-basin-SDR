@@ -38,6 +38,14 @@ step keeping the one before it faintly and animating the links in. Speakers come
 (`site_speakers.py`, hazard-first rollout), stations from the speakers (`stations_from_speakers.py`), and the network
 step uses those stations. Stage 3 (GRID3) replaces the proxy with no page change.
 
+## Stage 6: integrated and verified, 2026-11-21
+
+The Design chain feeds the S-3 network step and Trades: ranger hubs ($588M), village speakers at their gap-class cost
+($584M with the year-8 refresh) and receivers only in the hamlets the speakers miss. Trades has a Design chain switch
+and preset ($1,370M: everything but the cap). Bare minimum unchanged at $204.1M. Offline (fresh origin, throttled,
+then server down) and 1280×720 checked. Brief v3 stages 0-6 done; open: OpenCelliD towers (needs the team's key),
+other countries' settlements, HAND for floods, field measurements for the acoustic and season estimates.
+
 ## Stage 2: infrastructure and gap classes, 2026-11-21
 
 New Research page "Infrastructure & gaps" (from Today): OSM power lines, roads, masts and towers, schools, health and

@@ -146,12 +146,15 @@ export function evaluateDesign(ctx, design, { knobs = {}, fail = null, withFails
   const nodeAvail = Math.min(0.9999, P.db.perf.nodeAvail + (P.ops.perf.nodeAvailBonus || 0));
   const spaceAvail = Math.min(leoO.perf.availSpace, geoO.perf.ok ? geoO.perf.availSpace : 1);
 
+  // The Design tab's chain (chain.js): ranger hubs instead of SRR stations, village speakers instead of SRR receivers.
+  const CH = ctx.chain, hubs = design.chain?.stations === 'hubs' && CH?.hubs, spk = design.chain?.alerts === 'speakers' && CH?.speakers;
+  const runMode = hubs ? 'alerts' : design.mode, runN = hubs ? Math.min(hubs.nMajor, Y.runs.alerts.stations.length) : design.n;
   const R = withAssume({
     leoKbpsPerSat: kbps * k('kbps'), terminalUsd: moduleUsd, terminalLifeYr: moduleLife,
     'relayKm.station': Math.round(relay.km * k('relay') * 10) / 10, 'avail.node': nodeAvail, 'avail.space': spaceAvail,
     'avail.rain': geoO.perf.ok ? rain.feederAvail : 0.999,
   }, () => evaluate(D, Y, {
-    year: design.year, mode: design.mode, n: design.n, dbNodes: nodes, sensors: counts, repeaters: design.repeaters,
+    year: design.year, mode: runMode, n: runN, dbNodes: nodes, sensors: counts, repeaters: design.repeaters,
     leoSats: sats, geo: !!geoO.perf.ok, starlink: P.backhaul.id !== 'none', hydro: !!P.power.perf.hydro, raised: design.raised, fail,
   }));
 
@@ -190,12 +193,16 @@ export function evaluateDesign(ctx, design, { knobs = {}, fail = null, withFails
   const hydroBatt = power.battUsd / ph.power.autonomyDays, hydroPower = C.hydro_option.hydro_capex_usd + hydroBatt + P.power.perf.bosUsd;
   let stCapex = 0;
   const lm = t => 1 + (C.logistics_multiplier[t] - 1) * k('logistics');
-  for (const s of R.stations) {
+  if (hubs) {
+    // the hub design's 15-year cost: build, then running and replacements spread over the years (stationkit.js)
+    add('stations', hubs.label, 'Ground', 'estimate', [0.75, 1.5]).buy(hubs.capex * k('stationCost'), 0).yearly(hubs.opexYr * k('maint'), 1);
+  }
+  for (const s of hubs ? [] : R.stations) {
     let c = common + C.access_kit[s.type].usd;
     if (P.power.perf.hydro && s.type === 'river') c += hydroPower - power.capexUsd;
     stCapex += c * lm(s.type) * k('stationCost');
   }
-  const st = add('stations', `Ranger stations (${nSt})`, 'Ground', 'srr', P.power.range).buy(stCapex, P.tower.lifeYr);
+  const st = hubs ? { yearly: () => st, at: () => st } : add('stations', `Ranger stations (${nSt})`, 'Ground', 'srr', P.power.range).buy(stCapex, P.tower.lifeYr);
   st.yearly(stCapex * C.opex.maintenance_pct_of_capex_per_year * k('maint'));
   const riverN = R.stations.filter(s => s.type === 'river').length;
   // battery swaps: hydro river stations keep a smaller bank
@@ -208,10 +215,14 @@ export function evaluateDesign(ctx, design, { knobs = {}, fail = null, withFails
   const dbN = nodes.length;
   add('db', `Hub + ${dbN - 1} regional node${dbN === 2 ? '' : 's'} (${P.db.name.split(':')[0].toLowerCase()})`, 'Ground', P.db.basis, P.db.range)
     .buy(0.4 * (P.db.hubUsd + (dbN - 1) * P.db.nodeUsd), 0).yearly((0.6 * (P.db.hubUsd + (dbN - 1) * P.db.nodeUsd)) / (LIFE - ioc + 1) + P.db.opexUsdYr * dbN / 4);
-  if (P.backhaul.id !== 'none') add('backhaul', `Backhaul: ${P.backhaul.name} at ${nSt + dbN} sites`, 'Ground', P.backhaul.basis, P.backhaul.range)
-    .buy((nSt + dbN) * P.backhaul.capexUsd, P.backhaul.lifeYr).yearly((nSt + dbN) * P.backhaul.opexUsdYr);
-  if (geoO.perf.ok) add('receivers', `Community receivers (${Math.round(R.receivers / 1000)}k)`, 'User', P.receiver.basis, P.receiver.range)
-    .buy(R.receivers * P.receiver.capexUsd * k('receiverCost') * (1 + P.receiver.perf.distribution), P.receiver.lifeYr);
+  const bhSites = (hubs ? 0 : nSt) + dbN; // the hubs' own internet is in the hub cost
+  if (P.backhaul.id !== 'none') add('backhaul', `Backhaul: ${P.backhaul.name} at ${bhSites} sites`, 'Ground', P.backhaul.basis, P.backhaul.range)
+    .buy(bhSites * P.backhaul.capexUsd, P.backhaul.lifeYr).yearly(bhSites * P.backhaul.opexUsdYr);
+  const nRecv = spk ? spk.receivers[String(design.year)] ?? spk.receivers['2041'] : R.receivers;
+  // village speakers: installed once (masts and mounts outlast the program), batteries and electronics refreshed at year 8 (15%, estimate)
+  if (spk) add('speakers', `Village speakers (${Math.round(spk.n / 1000)}k, by gap class)`, 'User', 'estimate', [0.8, 1.4]).buy(spk.usd * k('receiverCost'), 0).at(ioc + 8, 0.15 * spk.usd * k('receiverCost'));
+  if (geoO.perf.ok) add('receivers', `Community receivers (${Math.round(nRecv / 1000)}k)`, 'User', P.receiver.basis, P.receiver.range)
+    .buy(nRecv * P.receiver.capexUsd * k('receiverCost') * (1 + P.receiver.perf.distribution), P.receiver.lifeYr);
   if (design.raised) {
     const nr = ASSUME.raised.types.reduce((a, t) => a + (counts[t] || 0), 0);
     add('antennas', `Raised antennas on fixed sensors (${nr.toLocaleString('en-US')})`, 'User', 'estimate', [0.6, 2]).buy(nr * ASSUME.raised.usd, 5);
@@ -275,7 +286,7 @@ export function evaluateDesign(ctx, design, { knobs = {}, fail = null, withFails
   const out = {
     staff: { name: `Operations staff (${P.ops.fte} people)`, fte: P.ops.fte, perYr: staffUsdYr / 1e6, total15: (staffUsdYr * LIFE) / 1e6, included: !!design.includeStaff },
     design, R, P, own, sats, phys: { ph, uplink: ub, relay, geo: geoL, rain, power, kbps }, lines: lineOut, total, perYear, npv, lcc, capexTotal, opexYr, ioc, driver, lead, checks, compliant, tight, criteria,
-    metrics: { ...m, popPct: R.popPct, within30: R.within30, avail: R.avail, terminals, receivers: R.receivers, stations: nSt, repeaters: design.repeaters, dbNodes: dbN, sats, backhaulMbps: have },
+    metrics: { ...m, popPct: R.popPct, within30: R.within30, avail: R.avail, terminals, receivers: nRecv, stations: hubs ? hubs.nMajor : nSt, speakers: spk ? spk.n : 0, repeaters: design.repeaters, dbNodes: dbN, sats, backhaulMbps: have },
   };
   if (withFails) {
     const cases = FAIL_CASES.map(([f, label]) => {

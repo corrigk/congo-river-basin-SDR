@@ -431,3 +431,29 @@ complete in rural DRC, and a speaker's place is its settlement block's centre (h
 100 m). Cell towers from OpenCelliD need the team's free API key (in `.env`); until then masts and towers come from
 OSM. GSMA (2025) puts DRC mobile coverage at 2G 77%, 3G 68%, 4G 57% of people.
 
+## Stage 6: the chain in the S-3 network and in Trades
+
+The S-3 network step (Speakers mode) and the Trades engine now cost the whole Design chain:
+
+- **Ranger hubs** (What's at a station, current settings): $588M by default, in place of the SRR station line; the
+  network uses the major hubs (802) in the derivation's order, and their own internet is in the hub cost.
+- **Village speakers** at their gap-class cost ($508M installed) plus a 15% battery and electronics refresh at year 8:
+  $584M ($467–818M).
+- **Community receivers** only in the hamlets the speakers miss: 277k (the SRR counted 360k).
+
+Trades (`src/sdr/chain.js`, `design.chain`): a "Design chain" switch for ranger stations (SRR stations / ranger hubs)
+and alert endpoints (receivers only / village speakers + receivers). The **Design chain** preset is the bare minimum's
+space segment with both switched on: **$1,370M over 15 years, every Level 0 requirement met except the $400M cap**,
+with 44.9% of people within a station's reach (the bare minimum's 2 stations: 9.7%). The **bare minimum** is unchanged
+at $204.1M ($159–315M): rerun with `node scripts/bare-minimum.mjs` on 2026-11-21. The S-3 network step's own default
+(24 satellites, owned GEO payload) comes to $1,537M with the chain.
+
+What it says for the SDR: the space segment, the database and the $10–25 receivers fit the cap many times over; the
+village speakers and the ranger hubs that keep them working are what cost, about four times the rest. S3-05 as
+written is met by receivers alone; the speakers buy voice alerts in the villages and the hubs buy ranger reach, and
+both are the team's choice to make against the cap (fewer speakers where receivers suffice, lean hubs, caretakers).
+
+Verification (2026-11-21): production build; on a fresh origin over a throttled link (1.5 Mbit/s, 300 ms) the
+service worker cached all 38 core files (7.6 MB) in about 5 s, and with the server stopped every page (Why, Today,
+Infrastructure & gaps, the Design steps, Crew rounds, Ranger reach, Sensor risk, How far a voice carries, Trades)
+rendered from the cache. At 1280×720 no page scrolls sideways; the Trades deck opens and steps with the arrow keys.

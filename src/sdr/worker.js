@@ -4,9 +4,9 @@ import { optimize } from './optimize.js';
 import { monteCarlo } from './sensitivity.js';
 
 onmessage = async e => {
-  const { id, kind, design, year, opts } = e.data; // year: that year's stations file, sent by the page
+  const { id, kind, design, year, chain, opts } = e.data; // year: that year's stations file, sent by the page
   try {
-    const ctx = { D, Y: { [design.year]: year } };
+    const ctx = { D, Y: { [design.year]: year }, chain };
     const progress = p => postMessage({ id, progress: p });
     if (kind === 'opt') {
       const res = optimize(ctx, design, { ...opts, onProgress: progress });

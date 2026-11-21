@@ -3,7 +3,7 @@
 // "Speakers & receivers" where the alerts are heard, placed where people and hazards meet; "Ranger stations" the
 // stations derived from those speakers; "S-3 network" the stations wired to satellites and hubs, with sliders and
 // toggles that drive the requirement checks, the cost range and the coverage curve (model.js).
-import { D, YEARS, MODES, geo as loadGeo, grid as loadGrid, pop as loadPop, stations as loadStations, hazards as loadHz, today as loadToday, coverage as loadCov, firstCovered } from '../v2/data.js';
+import { D, YEARS, MODES, geo as loadGeo, grid as loadGrid, pop as loadPop, stations as loadStations, hazards as loadHz, today as loadToday, coverage as loadCov, gaps as loadGaps, firstCovered } from '../v2/data.js';
 import { el, seg, tag, fmt, fmtM, sv, svText, chartBlock, showTip, hideTip, kv } from '../v2/ui.js';
 import { evaluate, sweetSpot, LEO_SIZES, ASSUME, TODAY, todayReach, compareToday } from './model.js';
 import { createConopsMap, FAMILY, familyOf } from './map.js';
@@ -45,7 +45,8 @@ const $ = s => root.querySelector(s);
 
 // ---------- data for the current year ----------
 async function loadYear() {
-  const [geo, grid, pop, st, hz, today, cov] = await Promise.all([loadGeo(), loadGrid(), loadPop(S.year), loadStations(S.year), loadHz(), loadToday(), loadCov()]);
+  const [geo, grid, pop, st, hz, today, cov, gaps] = await Promise.all([loadGeo(), loadGrid(), loadPop(S.year), loadStations(S.year), loadHz(), loadToday(), loadCov(), loadGaps()]);
+  GAPS = gaps;
   if (!(G && G.grid === grid)) {
     const cellLL = grid.i.map(i => [grid.lon0 + (i % grid.nx) * grid.res_deg, grid.lat0 + Math.floor(i / grid.nx) * grid.res_deg]);
     G = { geo, grid, first: firstCovered, cellLL, cellIdx: new Map(grid.i.map((g, k) => [g, k])), today, todayReach: todayReach(grid, cellLL, today.towns), cov: prepCov(cov) };
@@ -66,8 +67,13 @@ const opts = () => ({ ...S, dbNodes: S.nodes, ...(S.mode === 'alerts' && S.kitPl
 const hubN = (P, st) => Math.min(P.nMajor, st.runs.alerts.stations.length);
 // In the Speakers mode the station line is the hub design (Design tab, "What's at a station"): the major hubs, each
 // at its access type's 15-year cost, plus the minor hubs.
+let GAPS = null; // gap class of every village speaker (classify_gap.py), for the speakers' cost line
 function kitCost(P) {
+  // The Design chain: the village speakers at their gap-class cost (installed once, batteries refreshed at year 8)
+  // and community receivers only in the hamlets the speakers miss (same as the Trades engine's design chain).
+  const spk = GAPS && G?.cov ? (() => { const base = (GAPS.usd * 1.15) / 1e6; return { k: 'speakers', name: `Village speakers (${Math.round(GAPS.speakers / 1000)}k, by gap class)`, low: base * 0.8, base, high: base * 1.4 }; })() : null;
   return {
+    speakerLine: spk, receiversN: G?.cov?.by_year?.[String(S.year)]?.t2,
     stationCost: () => P.total / 1e6,
     stationLabel: P.hubs ? `Ranger hubs (${fmt(P.nMajor)} major + ${fmt(P.nMinor)} minor)` : `Ranger hubs (${fmt(P.nMajor)} major)`,
   };

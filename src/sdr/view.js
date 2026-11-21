@@ -1,7 +1,9 @@
 // SDR workbench tab: configure the system with catalog equipment (left), and read what it delivers, costs and risks
 // (right) on six tabs: Overview, Cost over time, Decide, Explore (optimizer + Pareto cloud), Sensitivity, Catalog.
 // Designs are saved in the browser and exported/imported as JSON files to share through git (designs/ folder).
-import { D, stations as loadStations, YEARS } from '../s3/v2/data.js';
+import { D, stations as loadStations, YEARS, coverage as loadCoverage, gaps as loadGaps } from '../s3/v2/data.js';
+import { chainCtx } from './chain.js';
+import { SHARED, DEFAULT_KIT } from '../s3/coverage/stationkit.js';
 import { el, seg, fmt, sv, svText, chartBlock, showTip, hideTip, kv, card } from '../s3/v2/ui.js';
 import { evaluateDesign, DEFAULT_DESIGN, DEFAULT_WEIGHTS, CRITERIA, CAP_MUSD, LIFE, START_YEAR, KNOBS, FAIL_CASES } from './engine.js';
 import { ELEMENTS, ELEMENT, opt, BASIS } from './catalog.js';
@@ -49,6 +51,7 @@ export async function mount(host, opts = {}) {
   root.replaceChildren(el('div', { class: 'v2-loading', text: 'Loading the SDR workbench…' }));
   ctx = { D, Y: {} };
   await ensureYear(S.d.year);
+  [chainData.cov, chainData.gaps] = await Promise.all([loadCoverage(), loadGaps()]);
   root.replaceChildren(el('div', { class: 'sd' },
     el('div', { class: 'sd-head' },
       el('div', { class: 'sd-titles' }, el('span', { class: 'sd-kicker', text: 'SDR · decision workbench' }), el('h2', { class: 'sd-title', text: 'Design the system, then defend it' })),
@@ -65,7 +68,10 @@ export function present(i) {
 }
 
 async function ensureYear(y) { if (!ctx.Y[y]) ctx.Y[y] = await loadStations(y); }
+// The Design tab's chain (ranger hubs, village speakers), with the station design's current settings.
+const chainData = { cov: null, gaps: null };
 function update() {
+  if (chainData.cov && chainData.gaps) ctx.chain = chainCtx(chainData.cov, chainData.gaps, SHARED.kit || DEFAULT_KIT());
   R = evaluateDesign(ctx, S.d, { withFails: true });
   persist();
   renderAll();
@@ -126,6 +132,8 @@ function renderCfg() {
   const segs = (label, key, vals, fmtv = v => String(v), disabled = false) => el('div', { class: `sd-num${disabled ? ' is-off' : ''}` }, el('div', { class: 'sd-num-h' }, el('span', { text: label })),
     seg(vals.map(v => [v, fmtv(v)]), d[key], v => setD({ [key]: v }), label));
   const nMax = ctx.Y[d.year].runs[d.mode].stations.length;
+  const chainSeg = (label, key, items, note) => el('div', { class: 'sd-num' }, el('div', { class: 'sd-num-h' }, el('span', { text: label })),
+    seg(items, d.chain?.[key] || items[0][0], v => setD({ chain: { ...(d.chain || {}), [key]: v } }), label), note ? el('small', { text: note }) : null);
   const groups = {};
   for (const e of ELEMENTS) (groups[e.segment] ||= []).push(e);
   const elementBox = e => {
@@ -138,6 +146,9 @@ function renderCfg() {
         el('span', { class: 'sd-opt-b' }, el('b', { text: o.name }), el('small', { text: optSummary(e.id, o) }), el('span', { class: 'sd-opt-tags' }, btag(o.basis), el('i', { class: 'sd-risk', title: 'Risk 1 (flown) to 5 (new)', text: `risk ${o.risk}` }), o.leadYr ? el('i', { class: 'sd-risk', text: `${o.leadYr} yr lead` }) : null)))));
   };
   fill($('.sd-cfg'), 
+    el('h3', { class: 'sd-h', text: 'Design chain (Design tab)' }),
+    chainSeg('Ranger stations', 'stations', [['srr', 'SRR stations'], ['hubs', 'Ranger hubs']], d.chain?.stations === 'hubs' ? `${ctx.chain?.hubs.label ?? 'the hub design'}, from What's at a station; the station slider is set by it` : null),
+    chainSeg('Alert endpoints', 'alerts', [['receivers', 'Receivers only'], ['speakers', 'Village speakers + receivers']], d.chain?.alerts === 'speakers' ? `${(ctx.chain?.speakers.n ?? 0).toLocaleString('en-US')} speakers at their gap-class cost, receivers in the hamlets they miss` : null),
     el('h3', { class: 'sd-h', text: 'Sizing' }),
     segs('Population year', 'year', YEARS),
     slider('Ranger stations', 'n', 2, Math.min(200, nMax), 1, '', 'Placed in the SRR optimizer\'s order (mix of reach goals)'),
@@ -601,7 +612,7 @@ function runWorker(kind, opts, onProgress) {
       e.data.error ? reject(new Error(e.data.error)) : resolve(e.data.result);
     };
     worker.addEventListener('message', h);
-    worker.postMessage({ id, kind, design: S.d, year: ctx.Y[S.d.year], opts });
+    worker.postMessage({ id, kind, design: S.d, year: ctx.Y[S.d.year], chain: ctx.chain, opts });
   });
 }
 async function runOpt() {
