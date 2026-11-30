@@ -1,5 +1,5 @@
 // Ranger reach (Design tab, brief v3 §10): REACH(T) = share of the target population within T of the nearest staffed
-// ranger station (a major hub), for 30 min, 1 h, 4 h and 24 h; the isochrone map, the curves as stations are added,
+// ranger station (a major station), for 30 min, 1 h, 4 h and 24 h; the isochrone map, the curves as stations are added,
 // the stations each target needs, and the partner assumptions (A-3 River Lift, A-2 Ranger Wing drones).
 // Data: analysis/scripts/reachability.py -> reach.json (SRR travel model, 14 km cells).
 import { el, seg, fmt, tag, sv, svText, chartBlock, showTip, hideTip } from '../v2/ui.js';
@@ -9,14 +9,14 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const BANDS = [['≤ 30 min', '--seq-6'], ['≤ 1 h', '--seq-5'], ['≤ 4 h', '--seq-4'], ['≤ 24 h', '--seq-2'], ['> 24 h', '--rust-hi']];
 const T_COL = { 30: '--seq-6', 60: '--seq-5', 240: '--river', 1440: '--s4' };
 const T_LBL = { 30: '30 min', 60: '1 h', 240: '4 h', 1440: '24 h' };
-const DESIGNS = { hubs: 'Hub design (major hubs)', day: 'Every site a full station', srr: 'SRR coverage stations' };
+const DESIGNS = { hubs: 'Hub design (major stations)', day: 'Every site a full station', srr: 'SRR coverage stations' };
 
 export function reachStep({ R, geo, grid, pop, cov, render }) {
-  const cv = el('canvas', { class: 'rd-map', role: 'img', 'aria-label': 'Map of travel time from the nearest major hub, by grid cell' });
+  const cv = el('canvas', { class: 'rd-map', role: 'img', 'aria-label': 'Map of travel time from the nearest major station, by grid cell' });
   const bands = V.show === 'lift' ? R.bands.lift : R.bands.alone, drone = R.bands.drone;
   const cur = V.show === 'lift' && V.design === 'hubs' ? R.curves.hubs_lift : R.curves[V.design];
   const at = (c, t) => c[`${V.pop}_${t}`].at(-1);
-  // people per band for the map's design (the hub design): shares from reachability.py; the map shades populated cells
+  // people per band for the map's design (the ranger-station design): shares from reachability.py; the map shades populated cells
   const P = pop, bandShare = R.band_share[`${V.show === 'lift' ? 'lift' : 'alone'}_${V.pop}`], droneShare = R.band_share[`drone_${V.pop}`];
 
   function draw() {
@@ -63,7 +63,7 @@ export function reachStep({ R, geo, grid, pop, cov, render }) {
     const s = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'vsvg', role: 'img', 'aria-label': `Share of people within 30 min, 1 h, 4 h and 24 h of a station as stations are added (${DESIGNS[V.design]})` });
     for (const v of [0, 0.25, 0.5, 0.75, 1]) { sv('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: 'sd-grid' }, s); svText(s, { x: m.l - 4, y: Y(v) + 4, 'text-anchor': 'end', class: 'sub' }, `${v * 100}%`); }
     for (const f of [0, 0.25, 0.5, 0.75, 1]) svText(s, { x: X(N * f), y: H - 14, 'text-anchor': 'middle', class: 'sub' }, fmt(N * f));
-    svText(s, { x: (m.l + W) / 2, y: H - 1, 'text-anchor': 'middle', class: 'sub' }, `stations, in the order the ${V.design === 'hubs' ? 'hub derivation' : V.design === 'day' ? 'speaker derivation' : 'SRR optimiser'} opens them`);
+    svText(s, { x: (m.l + W) / 2, y: H - 1, 'text-anchor': 'middle', class: 'sub' }, `stations, in the order the ${V.design === 'hubs' ? 'station derivation' : V.design === 'day' ? 'speaker derivation' : 'SRR optimiser'} opens them`);
     for (const { T_min, share } of R.targets) { sv('line', { x1: m.l, x2: W - m.r, y1: Y(share), y2: Y(share), class: 'sd-cap' }, s); svText(s, { x: W - m.r - 2, y: Y(share) - 4, 'text-anchor': 'end', class: 'lbl' }, `target ${share * 100}% within ${T_LBL[T_min]} (TBR)`); }
     for (const t of R.T_min) {
       const ys = cur[`${V.pop}_${t}`];
@@ -90,12 +90,12 @@ export function reachStep({ R, geo, grid, pop, cov, render }) {
       el('div', { class: 'rd-left' }, cv, legend, curveChart()),
       el('div', { class: 'rd-side' },
         el('div', { class: 'co-spec rd-kpi' },
-          ...R.T_min.map(t => kpi(`${fmt(at(cur, t) * 100, 0)}%`, `of ${V.pop === 'target' ? 'rural and peri-urban people' : 'people'} within ${T_LBL[t]} of a ${V.design === 'hubs' ? 'major hub' : 'station'}`)),
+          ...R.T_min.map(t => kpi(`${fmt(at(cur, t) * 100, 0)}%`, `of ${V.pop === 'target' ? 'rural and peri-urban people' : 'people'} within ${T_LBL[t]} of a ${V.design === 'hubs' ? 'major station' : 'station'}`)),
           kpi(fmt(cur.n.at(-1)), `${DESIGNS[V.design].toLowerCase()}`),
           ...Object.entries(need).map(([k, v]) => kpi(v == null ? 'not reached' : fmt(v), `stations for ${k} (TBR)`))),
         el('p', { class: 'cv-key' }, 'The 10-minute requirement is for the alert, which the speakers carry. Rangers arriving is a different clock: in this basin most people are a day, not an hour, from the nearest crew, because the last stretch is on foot.'),
-        el('p', { class: 'co-note' }, `With the hub design's ${fmt(R.hubs_n)} major hubs, ${fmt(at(R.curves.hubs, 1440) * 100, 0)}% of rural and peri-urban people are within 24 h of a crew and ${fmt(at(R.curves.hubs, 240) * 100, 0)}% within 4 h; ${R.needed.hubs['95% within 24 h'] ?? '—'} hubs already give 95% within 24 h. No design gets 80% within 4 h: the forest is walked at 3 km/h.`),
-        el('p', { class: 'co-note' }, tag('Partner assumption', 'assume'), ` A-3 River Lift: boats at ${R.lift_kmh} km/h instead of 25 (adds ${fmt((at(R.curves.hubs_lift, 240) - at(R.curves.hubs, 240)) * 100, 1)} points within 4 h). A-2 Ranger Wing: a drone overhead within 45 min anywhere within ${R.drone_km} km of a major hub (${fmt(R.curves.hubs_drone.target.at(-1) * 100, 0)}% of people): eyes on, not a ranger arriving. Both TBR with those teams.`),
+        el('p', { class: 'co-note' }, `With the ranger-station design's ${fmt(R.hubs_n)} major stations, ${fmt(at(R.curves.hubs, 1440) * 100, 0)}% of rural and peri-urban people are within 24 h of a crew and ${fmt(at(R.curves.hubs, 240) * 100, 0)}% within 4 h; ${R.needed.hubs['95% within 24 h'] ?? '—'} hubs already give 95% within 24 h. No design gets 80% within 4 h: the forest is walked at 3 km/h.`),
+        el('p', { class: 'co-note' }, tag('Partner assumption', 'assume'), ` A-3 River Lift: boats at ${R.lift_kmh} km/h instead of 25 (adds ${fmt((at(R.curves.hubs_lift, 240) - at(R.curves.hubs, 240)) * 100, 1)} points within 4 h). A-2 Ranger Wing: a drone overhead within 45 min anywhere within ${R.drone_km} km of a major station (${fmt(R.curves.hubs_drone.target.at(-1) * 100, 0)}% of people): eyes on, not a ranger arriving. Both TBR with those teams.`),
         el('p', { class: 'co-note' }, tag('Modeled', 'proxy'), ` SRR travel model on 14 km cells: boat 25 km/h on rivers, 30 on roads, 3 on foot; travel inside a cell counts as zero, so "30 min" means about the same cell. People: WorldPop 2041; rural and peri-urban leaves out urban centres (phones and radio first). Seasons are not applied here.`))));
   requestAnimationFrame(draw);
   return node;

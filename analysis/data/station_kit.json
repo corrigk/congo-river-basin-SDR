@@ -1,9 +1,17 @@
 {
- "_note": "What is at a major hub (where crews live) and a minor hub (where one or two rangers stay a night or two), how that differs by access, and what crews cost to run (Design tab, 'What's at a station'). basis: 'srr' = the SRR cost model's station item (an assumption set itself); 'published' = a public figure with its source; 'estimate' = ours, reasoning given. Replace with quotes. Salaries, field allowances and caretaker stipends are people costs: shown on their own line, not counted unless switched on (team rule).",
+ "_note": "What is at a major ranger station (where crews live) and a minor ranger station (where one or two rangers stop for a night), how that differs by access, and what crews cost to run (Design tab, 'What's at a station'). basis: 'srr' = the SRR cost model's station item (an assumption set itself); 'published' = a public figure with its source; 'estimate' = ours, reasoning given. Replace with quotes. Salaries, field allowances and caretaker stipends are people costs: shown on their own line, not counted unless switched on (team rule).",
  "main": {
   "building": {
    "label": "Building",
    "options": [
+    {
+     "id": "compound",
+     "name": "Rented compound in a town (government, health-zone or mission site): fit-out",
+     "usd": 6000,
+     "opex_yr": 3600,
+     "basis": "estimate",
+     "note": "Fit-out $6k, rent about $300 a month; most major stations sit in towns with a river or road"
+    },
     {
      "id": "prefab",
      "name": "Prefab station, about 60 m²: ops room, storage, bunks for 6",
@@ -48,6 +56,15 @@
      "usd": 6000,
      "height_m": 12,
      "basis": "estimate"
+    },
+    {
+     "id": "existing",
+     "name": "Antenna space on an existing tower or tall building (lease)",
+     "usd": 1500,
+     "opex_yr": 1200,
+     "height_m": 25,
+     "basis": "estimate",
+     "note": "Where a cell tower or water tower stands in the town"
     }
    ]
   },
@@ -148,10 +165,10 @@
  },
  "crew": {
   "crews": {
-   "label": "Most crews at a major hub",
+   "label": "Most crews at a major station",
    "base": 2,
    "basis": "estimate",
-   "note": "Each major hub gets the crews its speakers need, up to this"
+   "note": "Each major station gets the crews its speakers need, up to this"
   },
   "people": {
    "label": "People per crew",
@@ -253,7 +270,7 @@
  },
  "stay": {
   "work_days": {
-   "label": "Working days per stay at a minor hub",
+   "label": "Working days per stay at a minor station",
    "base": 3,
    "basis": "estimate",
    "note": "Three working days at the hub; travel days come on top"
@@ -271,7 +288,7 @@
    "note": "Speakers within 3 h of a hub are visited on day trips from it"
   },
   "t_day_h": {
-   "label": "Longest trip from a major hub to its minor hubs",
+   "label": "Longest trip from a major station to its minor stations",
    "base": 12,
    "basis": "estimate",
    "note": "8 h: one day's travel; 12 h: a long day (default: the middle of the cost and time-away trade); 24 h: two days, with a night on the way",
@@ -283,7 +300,7 @@
   }
  },
  "minor": {
-  "label": "Minor hub: an outstation where one or two rangers stay a night or two and work the speakers around it",
+  "label": "Minor ranger station: a place where one or two rangers stop for a night and work the speakers around it",
   "building": {
    "label": "Shelter",
    "options": [
@@ -301,11 +318,11 @@
     },
     {
      "id": "rented",
-     "name": "Rented room at a health centre, school or mission",
-     "usd": 1000,
-     "opex_yr": 600,
+     "name": "Rented room in a village (health post, school or house), with a locked spares box",
+     "usd": 500,
+     "opex_yr": 300,
      "basis": "estimate",
-     "note": "Fit-out $1k, rent $50 a month"
+     "note": "Set-up $500, about $25 a month"
     }
    ]
   },
@@ -358,28 +375,29 @@
   },
   "fixed": [
    {
-    "name": "S-3 responder terminal",
-    "usd": 1500,
+    "name": "None: the rangers carry S-3 handhelds",
+    "usd": 0,
     "basis": "estimate"
    },
    {
-    "name": "Solar 400 W + 3 kWh battery",
-    "usd": 3500,
+    "name": "Solar charger 100 W + 1 kWh battery",
+    "usd": 600,
     "basis": "estimate"
    },
    {
-    "name": "First aid, spares cache, charging",
-    "usd": 2500,
+    "name": "First aid and a spares stock",
+    "usd": 500,
     "basis": "estimate"
    }
   ],
   "caretaker": {
-   "label": "Village caretaker at each minor hub (stipend)",
+   "label": "Village caretaker at each minor station (stipend)",
    "usd_yr": 360,
    "basis": "estimate",
    "note": "$30 a month: keeps the hub, checks nearby speakers after each monthly test and does simple repairs (resets, fuses, battery swaps); assumed to halve the routine visits and the faults that need a crew"
   },
-  "battery_life_yr": 8
+  "battery_life_yr": 8,
+  "battery_usd": 250
  },
  "access": {
   "_note": "What changes with the site's access (road, river, remote). Logistics multipliers are the SRR's (cost to haul and build).",

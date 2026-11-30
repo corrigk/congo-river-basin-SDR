@@ -8,8 +8,9 @@ by grid cell). For each share of the speakers, from the first 2% to all of them:
   install cost  each cell's speakers at their gap-class cost (classify_gap.py; raw/infra/speaker_class_per_cell.npy)
   receivers     the hamlets' receivers (site_speakers.py) plus one $10-25 receiver in each village whose speaker is
                 not built yet, so S3-05 still holds everywhere (receivers alone meet it)
-  ranger hubs   the hub derivation (hubs_from_speakers.py) re-run on just those speakers, for the default trip
-                (12 h to a minor hub); the page and the Trades engine cost them with the station design's settings
+  stations      the major and minor ranger stations (hubs_from_speakers.py) re-derived for just those speakers, for
+                the default trip (12 h to a minor station); the page and the Trades engine cost them with the station
+                design's settings; their places (for the maps) at the practical kit's capacity
 
 Writes data/cap_chain.json. The Trades engine (design.chain.share) and the "Within the cap" page read it.
 """
@@ -22,7 +23,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 RAW = os.path.join(HERE, "..", "raw")
 load = lambda f: json.load(open(os.path.join(DATA, f), encoding="utf-8"))
-SHARES = [0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.65, 0.8, 1.0]
+SHARES = [0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.65, 0.8, 1.0]
+# the practical kit's crews (stationkit.js DEFAULT_KIT: village caretakers on), to place each step's stations for the maps
+b = lambda sec, k: HB.KIT[sec][k]["base"]
+KIT_PY = {"crews": b("crew", "crews"), "people": b("crew", "people"), "days": b("crew", "field_days"), "team": b("crew", "team"),
+          "day_h": b("crew", "day_h"), "routine": b("visits", "routine_yr"), "repair": b("visits", "repair_yr"), "onsite": b("visits", "onsite_h"),
+          "perRound": b("visits", "per_round"), "work_days": b("stay", "work_days"), "fault_wait": b("visits", "fault_wait_d"), "caretaker": True}
 XS = [200, 400, 800, 1500, 3000]
 TD = 12
 
@@ -56,7 +62,16 @@ def main():
             M, ch, un = HB.majors(hubs, X, R8, Rr, Rfar)
             s, _ = HB.summarise(hubs, M, ch, un)
             rows.append({"X": X, **s})
-        out.append({
+        # where this step's stations go, at the practical kit's capacity (for the Design maps)
+        F = HB.season_factors(HJ["trip_modes"])
+        Xp = HB.x_from(rows, KIT_PY, F)
+        Mp, chp, _ = HB.majors(hubs, Xp, R8, Rr, Rfar)
+        first = {}
+        for m_, i_, sp_, t_ in chp:
+            if t_ > HB.T_LOCAL and i_ not in first and hubs[i_][1] >= HB.MIN_MINOR: first[i_] = m_
+        pos = {"X": Xp, "majors": [[round(float(T.lon[k_]), 2), round(float(T.lat[k_]), 2), str(T.stype[k_])] for k_, _ in Mp],
+               "minors": [[round(float(T.lon[hubs[i_][0]]), 2), round(float(T.lat[hubs[i_][0]]), 2), m_] for i_, m_ in first.items()]}
+        out.append({"places": pos,
             "share": share, "speakers": n, "cells": int(k), "heard": int(heard[cells].sum()),
             "heard_pct": round(float(heard[cells].sum() / design_pop * 100), 1), "hazard": round(float((hz[cells] * t1[cells]).sum() / t1[cells].sum()), 3),
             "usd": int(cost[cells].sum()), "receivers": int(t2 + (total - n)),

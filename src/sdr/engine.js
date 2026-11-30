@@ -146,7 +146,7 @@ export function evaluateDesign(ctx, design, { knobs = {}, fail = null, withFails
   const nodeAvail = Math.min(0.9999, P.db.perf.nodeAvail + (P.ops.perf.nodeAvailBonus || 0));
   const spaceAvail = Math.min(leoO.perf.availSpace, geoO.perf.ok ? geoO.perf.availSpace : 1);
 
-  // The Design tab's chain (chain.js): ranger hubs instead of SRR stations, village speakers instead of SRR receivers.
+  // The Design tab's chain (chain.js): ranger stations instead of SRR stations, village speakers instead of SRR receivers.
   const CH = ctx.chain, hubs = design.chain?.stations === 'hubs' && CH?.hubs, spk = design.chain?.alerts === 'speakers' && CH?.speakers;
   const runMode = hubs ? 'alerts' : design.mode, runN = hubs ? Math.min(hubs.nMajor, Y.runs.alerts.stations.length) : design.n;
   const R = withAssume({
@@ -194,7 +194,7 @@ export function evaluateDesign(ctx, design, { knobs = {}, fail = null, withFails
   let stCapex = 0;
   const lm = t => 1 + (C.logistics_multiplier[t] - 1) * k('logistics');
   if (hubs) {
-    // the hub design's 15-year cost: build, then running and replacements spread over the years (stationkit.js)
+    // the ranger-station design's 15-year cost: build, then running and replacements spread over the years (stationkit.js)
     add('stations', hubs.label, 'Ground', 'estimate', [0.75, 1.5]).buy(hubs.capex * k('stationCost'), 0).yearly(hubs.opexYr * k('maint'), 1);
   }
   for (const s of hubs ? [] : R.stations) {

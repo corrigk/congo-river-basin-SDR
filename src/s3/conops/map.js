@@ -202,7 +202,8 @@ export function createConopsMap(holder, opts = {}) {
     }
     if (L.speakers) {
       // Cells shaded by how many speakers they hold (log scale), so crowded areas stand out and the hazard tint shows.
-      const gold = css('--gold'), order = G.cov.order, nShow = Math.round(order.length * alertsP);
+      // the design's speakers: the first cells of the hazard-first rollout (none in the bare minimum)
+      const gold = css('--gold'), order = G.cov.order, nShow = Math.round(Math.min(order.length, S.shareCells ?? order.length) * alertsP);
       for (let j = 0; j < nShow; j++) {
         const k = order[j];
         ca.globalAlpha = 0.18 + 0.62 * Math.min(1, Math.log10(1 + C.t1[k]) / 2.6); cellRect(ca, k, gold);
@@ -234,23 +235,24 @@ export function createConopsMap(holder, opts = {}) {
     }
     const text = css('--text'), edge = css('--bg'), hubs = (S.step === 'kit' || S.step === 'what') && G.cov.hubs;
     if (hubs) {
-      // The hub design (default: a long day out): major hubs, minor hubs linked to their major, village stays.
-      const Hb = G.cov.hubs, s5 = css('--s5');
+      // The ranger-station design (default: a long day out): major stations, minor stations linked to their major, village stays.
+      // the design chosen on the Design bar: Bare minimum, Practical or Maximum
+      const Hb = S.places || { majors: [], minors: [], village: [] }, s5 = css('--s5'), dn = { bare: 'bare minimum', practical: 'practical design', max: 'maximum design' }[S.design] || 'design';
       if (S.step === 'kit') {
         cs.strokeStyle = s5; cs.lineWidth = 0.7; cs.globalAlpha = 0.55; cs.beginPath();
-        for (const m of Hb.minors) { const [a, b] = px(m[0], m[1]), j = Hb.majors[m[4]], [c, d] = px(j[0], j[1]); cs.moveTo(a, b); cs.lineTo(c, d); }
+        for (const m of Hb.minors) { const j = Hb.majors[m.m]; if (!j) continue; const [a, b] = px(m.lon, m.lat), [c, d] = px(j.lon, j.lat); cs.moveTo(a, b); cs.lineTo(c, d); }
         cs.stroke(); cs.globalAlpha = 0.5; cs.fillStyle = s5;
-        for (const v of Hb.village_stays) { const [x, y] = px(v[0], v[1]); cs.fillRect(x - 0.9, y - 0.9, 1.8, 1.8); }
+        for (const v of Hb.village || []) { const [x, y] = px(v[0], v[1]); cs.fillRect(x - 0.9, y - 0.9, 1.8, 1.8); }
         cs.globalAlpha = 1; cs.lineWidth = 1.3;
         for (const m of Hb.minors) {
-          const [x, y] = px(m[0], m[1]); shape(cs, m[2], x, y, 2.6); cs.stroke();
-          h.push({ x, y, r: 5, tip: () => [el('b', { text: `Minor hub · ${m[2]} access` }), kv('Speakers worked from it', fmt(m[3])), kv('From its major hub', `${fmt(m[5], 1)} h`), el('div', { class: 'k', text: 'Rangers stay a few nights; nobody lives here' })] });
+          const [x, y] = px(m.lon, m.lat); shape(cs, m.type || Hb.majors[m.m]?.type || 'remote', x, y, 2.6); cs.stroke();
+          h.push({ x, y, r: 5, tip: () => [el('b', { text: 'Minor ranger station' }), m.n ? kv('Speakers worked from it', fmt(m.n)) : null, m.t ? kv('From its major station', `${fmt(m.t, 1)} h`) : null, el('div', { class: 'k', text: `Rangers stop here for a night; nobody lives here (${dn})` })].filter(Boolean) });
         }
       }
       Hb.majors.forEach((m, i) => {
-        const [x, y] = px(m[0], m[1]), r = 2.4 + Math.min(2.6, m[3] / 400);
-        shape(cs, m[2], x, y, r); cs.fillStyle = text; cs.fill(); cs.strokeStyle = edge; cs.lineWidth = 1; cs.stroke();
-        h.push({ x, y, r: Math.max(5, r + 2), tip: () => [el('b', { text: `Major hub #${i + 1} · ${m[2]} access` }), kv('Speakers it looks after', fmt(m[3])), el('div', { class: 'k', text: 'Crews live here (default design: a long day out)' })] });
+        const [x, y] = px(m.lon, m.lat), r = 2.4 + Math.min(2.6, (m.n || 400) / 400);
+        shape(cs, m.type, x, y, r); cs.fillStyle = text; cs.fill(); cs.strokeStyle = edge; cs.lineWidth = 1; cs.stroke();
+        h.push({ x, y, r: Math.max(5, r + 2), tip: () => [el('b', { text: `Major ranger station #${i + 1} · ${m.type} access` }), m.n ? kv('Speakers it looks after', fmt(m.n)) : null, el('div', { class: 'k', text: `Crews live here (${dn})` })].filter(Boolean) });
       });
       return;
     }
@@ -490,7 +492,7 @@ export function createConopsMap(holder, opts = {}) {
       wrap.setAttribute('aria-label', S.step === 'alerts'
         ? `Map of village speakers and receivers (GRID3 settlements in the DRC, a modeled proxy elsewhere): ${fmt(cv.by_year[cv.year].t1)} speakers where people cluster, placed first where hazards are highest, ${fmt(cv.by_year[cv.year].t2)} receivers for smaller villages, urban centres reached by phones first.`
         : S.step === 'kit'
-        ? `Map of the ranger hubs (default design): ${fmt(G.cov.hubs?.majors.length ?? 0)} major hubs where crews live and ${fmt(G.cov.hubs?.minors.length ?? 0)} minor hubs where they stay a few nights.`
+        ? `Map of the ranger stations (default design): ${fmt(G.cov.hubs?.majors.length ?? 0)} major stations where crews live and ${fmt(G.cov.hubs?.minors.length ?? 0)} minor stations where they stay a few nights.`
         : S.step === 'stations'
         ? `Map of ${fmt(cv.stations.list.length)} ranger stations derived from the speakers, each looking after up to ${cv.stations.X} speakers within ${cv.stations.T_maint_h} hours, with lines from each speaker area to its station; the SRR's ${cv.stations.compare.srr_sweet_spot} stations for comparison.`
         : S.step === 'today'

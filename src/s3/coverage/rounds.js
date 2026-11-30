@@ -1,11 +1,11 @@
-// Crew rounds (Design tab): a year of one major hub's crews, day by day, on the hub design and the settings of
-// "What's at a station". Three showcase major hubs (river, road, remote) from the default design, with the real routes
+// Crew rounds (Design tab): a year of one major station's crews, day by day, on the ranger-station design and the settings of
+// "What's at a station". Three showcase major stations (river, road, remote) from the default design, with the real routes
 // their crews take on the SRR travel model (analysis/scripts/rounds_routes.py).
 //
 // The schedule, simulated here (deterministic, seeded):
 //   teams        the crews the hub needs (as the station design) x people per crew / rangers per team
 //   duty         each team works a 30-day rotation, on for its share of the field days (teams staggered)
-//   routine      stays at each minor hub and village stay, spread through the year: enough stays for its speakers'
+//   routine      stays at each minor station and village stay, spread through the year: enough stays for its speakers'
 //                routine visits (halved with caretakers); day rounds for speakers within a day trip
 //   repairs      speaker faults arrive at random (repair visits a speaker a year); a fault waits up to the wait
 //                allowed (7 / 21 / 45 days) for a trip to its place, otherwise it gets its own trip (1 working day)
@@ -23,7 +23,7 @@ const KM = (a, b) => Math.hypot((b[0] - a[0]) * 111.32 * Math.cos((a[1] * Math.P
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 function poisson(lam, r) { let k = 0, p = 1; const L = Math.exp(-lam); do { k++; p *= r(); } while (p > L); return k - 1; }
 
-// ----- the simulated year for one major hub -----
+// ----- the simulated year for one major station -----
 export function simulate(M, kit, P) {
   const r = rng(7 + Math.round(M.lon * 100));
   const crewsHere = Math.min(kit.crews, Math.max(1, Math.ceil(M.speakers / (P.X / kit.crews)))) + V.crewsAdd;
@@ -122,7 +122,7 @@ function teamAt(tm, M, tau, dayH) {
   if (sg.kind === 'out') { const [lon, lat, mode] = along(p.route, u); return { lon, lat, kind: 'travel', mode, p }; }
   if (sg.kind === 'back') { const [lon, lat, mode] = along(p.route, 1 - u); return { lon, lat, kind: 'travel', mode, p }; }
   if (sg.kind === 'day' || (sg.kind === 'repair' && p.kind === 'day')) { const v = F - Math.floor(F); const [lon, lat, mode] = along(p.route, v < 0.5 ? v * 2 : 2 - v * 2); return { lon, lat, kind: 'day', mode, p }; }
-  // working from the minor hub: out to a local speaker cell and back each field day
+  // working from the minor station: out to a local speaker cell and back each field day
   const loc = p.local.length ? p.local[Math.floor(F) % p.local.length] : null, v = F - Math.floor(F), w = v < 0.5 ? v * 2 : 2 - v * 2;
   return loc ? { lon: p.lon + w * (loc[0] - p.lon), lat: p.lat + w * (loc[1] - p.lat), kind: sg.kind, p } : { lon: p.lon, lat: p.lat, kind: sg.kind, p };
 }
@@ -135,7 +135,7 @@ export function roundsStep({ R, geo, cov, render }) {
   clearInterval(timer);
   const kit = (SHARED.kit ||= DEFAULT_KIT()), P = evaluateKit({ ...kit, hubs: true }, cov);
   const M = R.majors[V.major], sim = simulate(M, kit, P);
-  const cv = el('canvas', { class: 'rd-map', role: 'img', 'aria-label': `Map of the ${M.type} major hub, its ${M.places.length} places and the routes its crews take` });
+  const cv = el('canvas', { class: 'rd-map', role: 'img', 'aria-label': `Map of the ${M.type} major station, its ${M.places.length} places and the routes its crews take` });
   const gantt = el('canvas', { class: 'rd-gantt', role: 'img', 'aria-label': `Calendar of ${sim.teams.length} teams over the ${V.window}` });
   const clock = el('b', { class: 'rd-clock' }), live = el('div', { class: 'rd-live' });
   const slider = el('input', { type: 'range', min: 0, max: YEAR - 0.01, step: 0.05, value: V.tau, 'aria-label': 'Day of the year', oninput: e => { V.tau = +e.target.value; draw(); } });
@@ -219,8 +219,8 @@ export function roundsStep({ R, geo, cov, render }) {
     const Z = SEASONS.zones[sim.zone], k = monthOf(V.tau);
     const seasonNow = !kit.seasons ? 'seasons off' : `${Z.wet[k] >= 0.6 ? 'rainy season' : Z.wet[k] >= 0.3 ? 'some rain' : 'dry season'}${Z.low[k] >= 0.5 ? ', rivers low' : ''}: roads at ${Math.round(100 / seasonMult(sim.zone, k, 'road'))}%, paths ${Math.round(100 / seasonMult(sim.zone, k, 'foot'))}%, boats ${Math.round(100 / seasonMult(sim.zone, k, 'boat'))}% of dry speed`;
     live.replaceChildren(el('div', { class: 'rd-season' }, el('b', { text: SEASONS.zones[sim.zone].label }), el('span', { text: seasonNow })), ...states.map((st, j) => el('div', {}, el('b', { text: `Team ${j + 1}` }), el('span', { text:
-      st.kind === 'home' ? 'at the major hub' : st.kind === 'travel' ? `on the way (${st.mode === 'boat' ? 'boat' : st.mode === 'road' ? 'motorbike' : 'on foot'}) · ${st.p.kind === 'minor' ? 'minor hub' : st.p.kind === 'village' ? 'village stay' : 'day trip'}`
-        : st.kind === 'day' ? 'day round to nearby speakers' : st.kind === 'repair' ? 'repairing a speaker' : `working from a ${st.p.kind === 'minor' ? 'minor hub' : 'village stay'} (${st.p.speakers} speakers)` }))));
+      st.kind === 'home' ? 'at the major station' : st.kind === 'travel' ? `on the way (${st.mode === 'boat' ? 'boat' : st.mode === 'road' ? 'motorbike' : 'on foot'}) · ${st.p.kind === 'minor' ? 'minor station' : st.p.kind === 'village' ? 'village stay' : 'day trip'}`
+        : st.kind === 'day' ? 'day round to nearby speakers' : st.kind === 'repair' ? 'repairing a speaker' : `working from a ${st.p.kind === 'minor' ? 'minor station' : 'village stay'} (${st.p.speakers} speakers)` }))));
   }
   function start() {
     clearInterval(timer); last = performance.now();
@@ -234,13 +234,13 @@ export function roundsStep({ R, geo, cov, render }) {
   cv.addEventListener('pointermove', ev => {
     const b = cv.getBoundingClientRect(), px = proj(b.width, b.height), mx = ev.clientX - b.left, my = ev.clientY - b.top;
     const hit = M.places.find(p => { const [x, y] = px(p.lon, p.lat); return Math.hypot(x - mx, y - my) < 8; });
-    if (!hit) { const [x, y] = px(M.lon, M.lat); if (Math.hypot(x - mx, y - my) < 9) showTip(ev, [el('b', { text: `Major hub · ${M.type} access` }), el('div', { text: `${fmt(M.speakers)} speakers · ${sim.crewsHere} crew${sim.crewsHere > 1 ? 's' : ''}, ${sim.teams.length} teams of ${kit.team}` })]); else hideTip(); return; }
-    showTip(ev, [el('b', { text: hit.kind === 'minor' ? 'Minor hub' : hit.kind === 'village' ? 'Village stay' : 'Day-trip area' }), el('div', { text: `${fmt(hit.speakers)} speakers · ${fmt(hit.minutes / 60, 1)} h from the major hub` }),
+    if (!hit) { const [x, y] = px(M.lon, M.lat); if (Math.hypot(x - mx, y - my) < 9) showTip(ev, [el('b', { text: `Major station · ${M.type} access` }), el('div', { text: `${fmt(M.speakers)} speakers · ${sim.crewsHere} crew${sim.crewsHere > 1 ? 's' : ''}, ${sim.teams.length} teams of ${kit.team}` })]); else hideTip(); return; }
+    showTip(ev, [el('b', { text: hit.kind === 'minor' ? 'Minor station' : hit.kind === 'village' ? 'Village stay' : 'Day-trip area' }), el('div', { text: `${fmt(hit.speakers)} speakers · ${fmt(hit.minutes / 60, 1)} h from the major station` }),
       el('div', { class: 'k', text: [...new Set(hit.route.slice(1).map(q => q[2]))].map(m => (m === 'boat' ? 'by boat' : m === 'road' ? 'by road' : 'on foot')).join(', ') })]);
   });
   cv.addEventListener('pointerleave', hideTip);
 
-  const pickMajor = seg(R.majors.map((m, i) => [i, `${m.type[0].toUpperCase()}${m.type.slice(1)} hub`]), V.major, v => { V.major = v; V.tau = 0; render(); }, 'Major hub');
+  const pickMajor = seg(R.majors.map((m, i) => [i, `${m.type[0].toUpperCase()}${m.type.slice(1)} station`]), V.major, v => { V.major = v; V.tau = 0; render(); }, 'Major station');
   const pickWin = seg([['week', 'Week'], ['month', 'Month'], ['year', 'Year']], V.window, v => { V.window = v; render(); }, 'Calendar window');
   const pickSpeed = seg([[1, '1 day/s'], [7, '1 week/s'], [30, '1 month/s']], V.speed, v => { V.speed = v; render(); }, 'Speed');
   const labelled = (label, node) => el('div', { class: 'rd-opt' }, el('span', { text: label }), node);
@@ -249,9 +249,9 @@ export function roundsStep({ R, geo, cov, render }) {
   const over = s.busyShare > 1;
   const pickSeason = labelled('Seasons', seg([['off', 'Off'], ['on', 'On'], ['plan', 'On, planned']], !kit.seasons ? 'off' : kit.planSeasons ? 'plan' : 'on', v => { kit.seasons = v !== 'off'; kit.planSeasons = v === 'plan'; render(); }, 'Seasons'));
   const kpi = (b, t) => el('div', {}, el('b', { text: b }), el('span', { text: t }));
-  const legend = el('div', { class: 'sd-legend' }, [['--text', 'Major hub'], ['--s5', 'Minor hub / village stay'], ['--gold', 'Speakers worked'], ['--river', 'By boat'], ['--muted', 'By road'], ['--good', 'On foot (dashed)'], ['--accent', 'A team (number)']]
+  const legend = el('div', { class: 'sd-legend' }, [['--text', 'Major station'], ['--s5', 'Minor station / village stay'], ['--gold', 'Speakers worked'], ['--river', 'By boat'], ['--muted', 'By road'], ['--good', 'On foot (dashed)'], ['--accent', 'A team (number)']]
     .map(([c, t]) => el('span', {}, el('i', { style: `background:var(${c})` }), t)));
-  const glegend = el('div', { class: 'sd-legend' }, [['--muted', 'Travelling'], ['--s5', 'Working from a minor hub or village'], ['--gold', 'Day round'], ['--critical', 'Repair trip'], ['--line', 'Off duty']]
+  const glegend = el('div', { class: 'sd-legend' }, [['--muted', 'Travelling'], ['--s5', 'Working from a minor station or village'], ['--gold', 'Day round'], ['--critical', 'Repair trip'], ['--line', 'Off duty']]
     .map(([c, t]) => el('span', {}, el('i', { style: `background:var(${c})` }), t)), el('span', {}, el('i', { style: 'background:var(--river);opacity:.6' }), 'Rains'), el('span', {}, el('i', { style: 'background:var(--gold);opacity:.6' }), 'Low water'));
   const node = el('div', { class: 'rd' },
     el('div', { class: 'rd-ctl' }, pickMajor, playBtn, pickSpeed, clock, slider),
@@ -261,16 +261,16 @@ export function roundsStep({ R, geo, cov, render }) {
       el('div', { class: 'rd-side' },
         el('div', { class: 'co-spec rd-kpi' },
           kpi(`${sim.teams.length}`, `teams of ${kit.team} (${sim.crewsHere} crew${sim.crewsHere > 1 ? 's' : ''} of ${kit.people})`), kpi(fmt(M.speakers), 'speakers this hub looks after'),
-          kpi(fmt(s.stays), `stays a year at ${M.places.filter(p => p.kind !== 'day').length} minor hubs and villages`), kpi(fmt(s.repairTrips), 'extra trips for repairs'),
+          kpi(fmt(s.stays), `stays a year at ${M.places.filter(p => p.kind !== 'day').length} minor stations and villages`), kpi(fmt(s.repairTrips), 'extra trips for repairs'),
           kpi(fmt(s.nightsPerRanger), 'nights away per ranger a year'), kpi(`${fmt(med, 1)} d`, 'median wait for a repair'),
           kpi(`${fmt(s.km.boat + s.km.road)} km`, `by boat and road (${fmt(s.km.foot)} km on foot)`), kpi(`${fmt(s.fuelL)} L`, 'fuel a year'),
           kpi(kit.seasons ? `+${fmt(s.seasonPct)}%` : 'off', 'travel time from the seasons')),
         el('div', { class: `rd-load${over ? ' is-over' : ''}` }, el('b', { text: `${fmt(s.busyShare * 100)}%` }), el('span', { text: over
-          ? `of the crews' duty days: more work than they have days for, so trips slip, repairs wait and ${fmt(s.unfit)} trips do not happen this year. Repairs at far minor hubs each need their own trip; add a crew, let faults wait for the next trip, or add village caretakers.`
+          ? `of the crews' duty days: more work than they have days for, so trips slip, repairs wait and ${fmt(s.unfit)} trips do not happen this year. Repairs at far minor stations each need their own trip; add a crew, let faults wait for the next trip, or add village caretakers.`
           : `of the crews' duty days are spent on rounds, stays and repairs.` })),
         el('div', { class: 'rd-live-w' }, el('h3', { class: 'co-h', text: 'Right now' }), live),
         el('p', { class: 'co-note' }, `Settings from "What's at a station": ${kit.team} rangers a team, ${kit.workDays} working days a stay, ${kit.days} field days a ranger (on ${sim.onDays} days, off ${CYCLE - sim.onDays}), ${fmt(kit.routine, 1)} routine and ${fmt(kit.repair, 2)} repair visits a speaker a year${kit.caretaker ? ', village caretakers' : ''}. Faults come at random; a trip to the same place within the wait allowed picks them up, else they get their own trip (1 working day).`),
-        el('p', { class: 'co-note' }, tag('Modeled', 'proxy'), ` Places and routes are the default hub design (a long day out) on the SRR travel model: 14 km cells, boat 25 km/h on rivers, motorbike 30 on roads, 3 on foot. Seasons (an estimate by latitude zone, analysis/data/seasons.json): the rains halve unpaved-road speed and slow forest paths to three quarters at their height, low water slows boats to 70%; planned, routine stays go in each route's six easiest months, repairs go when the fault comes.`))));
+        el('p', { class: 'co-note' }, tag('Modeled', 'proxy'), ` Places and routes are the full ranger-station design (a long day out) on the SRR travel model: 14 km cells, boat 25 km/h on rivers, motorbike 30 on roads, 3 on foot. Seasons (an estimate by latitude zone, analysis/data/seasons.json): the rains halve unpaved-road speed and slow forest paths to three quarters at their height, low water slows boats to 70%; planned, routine stays go in each route's six easiest months, repairs go when the fault comes.`))));
   requestAnimationFrame(() => { draw(); if (V.play) start(); });
   return node;
 }

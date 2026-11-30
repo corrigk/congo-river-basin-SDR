@@ -210,3 +210,10 @@ em.is-good { color: var(--good); } em.is-bad { color: var(--critical); } em.is-n
 .co-pc .is-con::before { content: '−'; color: var(--rust-hi); }
 .co-tiers th, .co-tiers td { font-size: 11.5px; vertical-align: top; }
 @media (max-width: 760px) { .co-pc { grid-template-columns: 1fr; } }
+
+/* the design shown on the Design maps: Bare minimum / Practical / Maximum */
+.co-design { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; width: 100%; justify-content: flex-end; }
+.co-design-l { font-weight: 800; text-transform: uppercase; letter-spacing: .05em; font-size: 11px; color: var(--muted); }
+.co-design small { color: var(--muted); font-size: 11.5px; }
+.co:is([data-step="why"], [data-step="today"]) .co-design { display: none; }
+.co-head { flex-wrap: wrap; row-gap: 6px; }

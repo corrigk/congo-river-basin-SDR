@@ -38,6 +38,12 @@ step keeping the one before it faintly and animating the links in. Speakers come
 (`site_speakers.py`, hazard-first rollout), stations from the speakers (`stations_from_speakers.py`), and the network
 step uses those stations. Stage 3 (GRID3) replaces the proxy with no page change.
 
+## Practical design and the design bar, 2026-11-30
+
+Major and minor ranger stations (renamed from hubs) with practical kits (rented compound in a town; rented room in a
+village), speakers at hardware prices ($900-1,700). Three designs on a Design bar over the maps and in Trades: Bare
+minimum $204M, Practical $343M (29,443 speakers, 38.9% by voice, 245 major + 575 minor stations), Maximum $1,079M.
+
 ## Within the cap and the Kinshasa contrast, 2026-11-30
 
 The cost-constrained option the team asked for: hazard-first speaker rollouts with their own hubs, costed by the

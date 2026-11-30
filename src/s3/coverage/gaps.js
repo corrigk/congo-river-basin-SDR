@@ -1,7 +1,7 @@
 // Existing infrastructure and the gap table (Research tab, brief v3 §8): what already exists in the basin (power,
 // roads, navigable rivers, masts and towers, schools, health sites, places of worship) and what each village speaker
 // needs to be installed: mount on something powered (A), mount and add solar (B), a new mast near power (C), a new
-// off-grid mast (D), or the major hub's own compound (E).
+// off-grid mast (D), or the major station's own compound (E).
 // Data: analysis/scripts/build_infrastructure.py -> infrastructure_layers.json; classify_gap.py -> gaps.json.
 import { el, fmt, tag, chartBlock, showTip, hideTip } from '../v2/ui.js';
 
@@ -79,7 +79,7 @@ export function gapsStep({ I, Gp, geo, grid, pop, render }) {
       el('div', { class: 'rd-left' }, cv, layers, table),
       el('div', { class: 'rd-side' },
         el('div', { class: 'co-spec rd-kpi' },
-          el('div', {}, el('b', { text: `${fmt(Gp.reuse * 100, 1)}%` }), el('span', { text: 'of speakers can reuse a structure or a hub (A, B, E)' })),
+          el('div', {}, el('b', { text: `${fmt(Gp.reuse * 100, 1)}%` }), el('span', { text: 'of speakers can reuse a structure or a station (A, B, E)' })),
           el('div', {}, el('b', { text: `${fmt(((T.C + T.D) / Gp.speakers) * 100, 0)}%` }), el('span', { text: 'need a new mast (C, D)' })),
           el('div', {}, el('b', { text: `$${fmt(Gp.usd / 1e6)}M` }), el('span', { text: `to install every speaker (flat $${fmt(Gp.flat_usd_each)} each: $${fmt(Gp.usd_flat / 1e6)}M)` })),
           el('div', {}, el('b', { text: fmt(st.towers) }), el('span', { text: 'masts and towers mapped in OSM (no OpenCelliD key yet)' }))),

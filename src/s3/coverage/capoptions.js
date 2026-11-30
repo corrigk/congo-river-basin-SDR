@@ -1,9 +1,9 @@
-// Hub options compared on the "Within the cap" page and by scripts/cap-design.mjs: station-design settings over the
-// defaults of "What's at a station" (stationkit.js DEFAULT_KIT). All estimates, as in station_kit.json.
+// Station options compared on the "Within the cap" page and by scripts/cap-design.mjs: station-design settings over
+// the defaults of "What's at a station" (stationkit.js DEFAULT_KIT, the practical kit). All estimates (station_kit.json).
+export const HEAVY_KIT = { building: 'prefab', tower: 'lattice30', speaker: 'array', minorBuilding: 'shelter', minorMast: 'mast15', minorBackhaul: 'mini', caretaker: false };
 export const HUB_OPTIONS = [
-  { id: 'default', name: 'Default hubs (a long day out)', kit: {} },
-  { id: 'lean', name: 'Lean hubs', kit: { building: 'container', tower: 'guyed24', speaker: 'none' },
-    note: 'Two containers, a 24 m guyed mast, no hub loudspeaker (the village speakers carry the alerts)' },
-  { id: 'care', name: 'Lean hubs + caretakers, rented rooms', kit: { building: 'container', tower: 'guyed24', speaker: 'none', caretaker: true, minorBuilding: 'rented' },
-    note: 'Village caretakers check speakers and do simple repairs; minor hubs in rented rooms' },
+  { id: 'practical', name: 'Practical stations', kit: {},
+    note: 'Major: a rented compound in a town, 12 m mast, no station loudspeaker. Minor: a rented room with a spares box. Village caretakers' },
+  { id: 'nocare', name: 'Practical stations, no caretakers', kit: { caretaker: false }, note: 'As practical, but rangers do every routine visit' },
+  { id: 'heavy', name: 'Full SRR stations', kit: HEAVY_KIT, note: 'Major: prefab, 30 m lattice tower, 3.2 kW loudspeaker array. Minor: built shelter, 15 m relay mast, Starlink Mini' },
 ];

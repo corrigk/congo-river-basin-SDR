@@ -490,3 +490,29 @@ Mbandaka (0.7° × 0.6° around the town): 413k people, 70% in urban centres; 14
 indoors with windows open over 55 dBA town noise; Kinshasa's traffic is likely louder). Voice is cheapest per person
 where phones and radio already reach, which is why the design leaves urban centres to them. Terrain profiles for
 Kinshasa would need two more tile windows (Copernicus S05 E015, ETH canopy S06E015), not read.
+
+## Practical design and the design bar (2026-11-30; supersedes the station and speaker costs above)
+
+Team review: the costs were unrealistic, and the stations are **major and minor ranger stations** (crews live at the
+major one; rangers stop at a minor one for a night), not "hubs" ("hub" stays the data hub). Changes:
+
+- **Practical station kit** (now the default, `station_kit.json`, estimates): major station = a rented compound in a
+  town (fit-out $6k, about $300 a month) with a 12 m mast, VHF repeater and handhelds, Starlink, solar sized to the
+  loads, no station loudspeaker; minor station = a rented room in a village with a locked spares box ($500, about $25 a
+  month), a 100 W solar charger and first aid; village caretakers on. The full SRR-grade kit (prefab, 30 m lattice
+  tower, 3.2 kW array; built minor stations with relay masts) is kept for the Maximum design.
+- **Speakers at hardware prices** (`gap_params.json`, estimates to replace with quotes): $900 (mount on a powered
+  structure) to $1,700 (8 m pole, solar and battery) installed, instead of $1,500-3,600. All 147,077: $242M (was $508M).
+- **Three designs** (`node scripts/cap-design.mjs`), all on the bare minimum's space segment:
+
+| Design | Speakers | People by voice | Ranger stations | 15 yr (Trades) |
+| --- | --- | --- | --- | --- |
+| Bare minimum | none (receivers only) | 0% | 2 (SRR) | $204.1M |
+| **Practical** (most within $350M) | 29,443 (first 20%, hazard-first) | 38.9% | 245 major + 575 minor | **$342.6M** |
+| Maximum | 147,077 | 77.2% | 802 major + 2,243 minor (full kit) | $1,079M |
+
+With practical stations the most that fits the $400M cap itself is 30% of speakers (48.7% by voice, $393M); every
+speaker costs $750M. The **design bar** on the Design maps (Speakers, Ranger stations, What's at a station, S-3
+network) switches between the three: the map shows that design's speakers and stations, the numbers and the network's
+cost lines follow it, and the same three are presets in Trades. Station places for each rollout step come from
+`cap_design.py` at the practical kit's capacity.

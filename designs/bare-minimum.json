@@ -22,5 +22,12 @@
     "tower": "guyed24",
     "ops": "lean"
   },
-  "includeStaff": false
+  "includeStaff": false,
+  "summary": {
+    "lcc": 204.1,
+    "speakers": 0,
+    "heard_pct": 0,
+    "major": 2,
+    "minor": 0
+  }
 }

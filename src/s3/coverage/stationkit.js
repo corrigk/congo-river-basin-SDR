@@ -1,18 +1,18 @@
-// What is at a ranger hub, what its crews do, and what that costs (Design tab, "What's at a station").
+// What is at a ranger station, what its crews do, and what that costs (Design tab, "What's at a station").
 //
-//   major hub      where crews live: building, tower, loudspeaker, radios, backhaul, S-3 terminal, kit, power sized
+//   major station      where crews live: building, tower, loudspeaker, radios, backhaul, S-3 terminal, kit, power sized
 //                  from the loads, boats or motorbikes, plus what its access (road, river, remote) adds
-//   minor hub      an outstation where one or two rangers stay a night or two and work the speakers around it on day
+//   minor station      an outstation where one or two rangers stay a night or two and work the speakers around it on day
 //                  trips: shelter, relay mast, terminal, small solar; nobody lives there. Under 10 speakers it is not
 //                  built: rangers lodge in the village (a village stay).
 //   capacity       team-days a year = crews x people x field days / rangers per team
 //                  per speaker a year = visits x (on site + 2 x trip / per round) / day hours                (day trips)
 //                                     = visits x (on site + 2 x local trip / per round) / day hours
-//                                       x (1 + 2 x trip to the minor hub / (work days per stay x day hours))   (stays)
-//                  X (speakers per major, with its most crews) = team-days / the mix of the two; each major hub then
+//                                       x (1 + 2 x trip to the minor station / (work days per stay x day hours))   (stays)
+//                  X (speakers per major, with its most crews) = team-days / the mix of the two; each major station then
 //                  gets only the crews its speakers need (most are set by reach, not capacity, and need one)
 //   how many       interpolated on X from the hub derivation (analysis/scripts/hubs_from_speakers.py), for the
-//                  longest trip allowed to a minor hub (8, 12 or 24 h)
+//                  longest trip allowed to a minor station (8, 12 or 24 h)
 //   cost           parts x the site's logistics multiplier, maintenance (6% of capex a year), backhaul and rent,
 //                  battery swaps, vehicle replacement, fuel for the motorised legs. People costs (salaries, field
 //                  allowances, caretaker stipends) are shown on their own line and counted only when switched on.
@@ -53,8 +53,8 @@ const opt = (sec, part, id) => KIT[sec][part].options.find(o => o.id === id) || 
 const sum = a => a.reduce((x, y) => x + y, 0);
 
 export const DEFAULT_KIT = () => ({
-  building: 'prefab', tower: 'lattice30', speaker: 'array', radio: 'repeater', backhaul: 'starlink',
-  minorBuilding: 'shelter', minorMast: 'pole9', minorBackhaul: 'none', caretaker: false,
+  building: 'compound', tower: 'mast12', speaker: 'none', radio: 'repeater', backhaul: 'starlink',
+  minorBuilding: 'rented', minorMast: 'none', minorBackhaul: 'none', caretaker: true,
   crews: b('crew', 'crews'), people: b('crew', 'people'), days: b('crew', 'field_days'), team: b('crew', 'team'), dayH: b('crew', 'day_h'),
   routine: b('visits', 'routine_yr'), repair: b('visits', 'repair_yr'), onsite: b('visits', 'onsite_h'), perRound: b('visits', 'per_round'), faultWait: b('visits', 'fault_wait_d'), seasons: true, planSeasons: true,
   workDays: b('stay', 'work_days'), tDay: b('stay', 't_day_h'), hubs: true,
@@ -71,11 +71,11 @@ function interp(rows, X, key) {
   }
   return g(rows[rows.length - 1]);
 }
-// Crews the major hubs need: each hub's speakers over one crew's share of X, at least one, at most the setting.
+// Crews the major stations need: each hub's speakers over one crew's share of X, at least one, at most the setting.
 function crewsNeeded(loads, X, kit) {
   const perCrew = X / kit.crews; let n = 0, c = 0;
   for (const [count, mean] of loads) { n += count; c += count * Math.min(kit.crews, Math.max(1, Math.ceil(mean / perCrew))); }
-  return n ? c / n : kit.crews; // average crews per major hub
+  return n ? c / n : kit.crews; // average crews per major station
 }
 const nearestRow = (rows, X) => rows.reduce((a, r) => (Math.abs(Math.log(r.X / X)) < Math.abs(Math.log(a.X / X)) ? r : a));
 const shares = (rows, X, key) => { const v = Object.fromEntries(TYPES.map(t => [t, Math.max(0, interp(rows, X, r => r[key][t]))])), s = sum(Object.values(v)) || 1; return Object.fromEntries(TYPES.map(t => [t, v[t] / s])); };
@@ -115,7 +115,7 @@ function workload(kit, r, row, speakers, F = { stayR: 1, stayRep: 1, dayR: 1, da
   return { perD, cap, need, routineStays, repairTrips, stayDays, travelH, stayVisits, dayN, X: cap / (need / speakers) };
 }
 
-// cov: coverage.json (its hubs and stations). Returns the hub design, its capacity, how many, and its cost.
+// cov: coverage.json (its hubs and stations). Returns the ranger-station design, its capacity, how many, and its cost.
 export function evaluateKit(kit, cov) {
   if (!kit.hubs) return evaluateDayTrips(kit, cov);
   // a partial rollout (cap_chain.json) is derived for 12 h trips only: use it whatever the setting
@@ -137,7 +137,7 @@ export function evaluateKit(kit, cov) {
   // motorised hours a year, all hubs: day rounds, travel to and from the places crews stay at, local rounds from them
   const motorH = kit.motorShare * (dayRoundsYr * 2 * r.td + w.travelH + (w.stayVisits / kit.perRound) * 2 * r.tl);
 
-  // ----- one major hub, by access -----
+  // ----- one major station, by access -----
   const pw = power(kit), bh = opt('main', 'backhaul', kit.backhaul), bd = opt('main', 'building', kit.building), tw = opt('main', 'tower', kit.tower), sp = opt('main', 'speaker', kit.speaker), rd = opt('main', 'radio', kit.radio);
   const parts = [
     ['Building', bd.name, bd.usd, bd.basis], ['Tower', tw.name, tw.usd, tw.basis], ['Loudspeaker', sp.name, sp.usd, sp.basis],
@@ -152,13 +152,13 @@ export function evaluateKit(kit, cov) {
     const v = veh(t), extras = sum(KIT.access.major[t].map(i => i.usd)), lm = LOGISTICS[t];
     const capex = (fixedCapex + extras + avgCrews * v.usd) * lm;
     const fuel = motorHPerMajor * fuelPerMotorH(t);
-    const opexYr = (fixedCapex + extras) * lm * KIT.opex.maintenance_pct_yr + (bh.opex_yr || 0) + (bd.opex_yr || 0) + fuel;
+    const opexYr = (fixedCapex + extras) * lm * KIT.opex.maintenance_pct_yr + (bh.opex_yr || 0) + (bd.opex_yr || 0) + (tw.opex_yr || 0) + fuel;
     const repl = pw.battUsd * Math.floor((LIFE - 1) / 8) + avgCrews * v.usd * Math.max(0, Math.ceil(LIFE / v.life_yr) - 1);
     return [t, { capex, opexYr, fuelYr: fuel, repl, extras, total15: capex + opexYr * LIFE + repl }];
   }));
   const majorTotal = sum(TYPES.map(t => types[t] * byType[t].total15));
 
-  // ----- one minor hub, by access -----
+  // ----- one minor station, by access -----
   const mb = opt('minor', 'building', kit.minorBuilding), mm = opt('minor', 'mast', kit.minorMast), mx = opt('minor', 'backhaul', kit.minorBackhaul);
   const minorParts = [['Shelter', mb.name, mb.usd, mb.basis], ['Relay', mm.name, mm.usd, mm.basis], ['Internet', mx.name, mx.usd, mx.basis],
     ...KIT.minor.fixed.map((i, k) => [['Terminal', 'Power', 'Kit'][k] || 'Other', i.name, i.usd, i.basis])];
@@ -166,7 +166,7 @@ export function evaluateKit(kit, cov) {
   const minorByType = Object.fromEntries(TYPES.map(t => {
     const extras = sum(KIT.access.minor[t].map(i => i.usd)), lm = LOGISTICS[t], capex = (minorCapex0 + extras) * lm;
     const opexYr = capex * KIT.opex.maintenance_pct_yr + (mx.opex_yr || 0) + (mb.opex_yr || 0);
-    const repl = 1200 * Math.floor((LIFE - 1) / KIT.minor.battery_life_yr); // the 3 kWh battery
+    const repl = (KIT.minor.battery_usd ?? 1200) * Math.floor((LIFE - 1) / KIT.minor.battery_life_yr); // the battery
     return [t, { capex, opexYr, repl, extras, total15: capex + opexYr * LIFE + repl }];
   }));
   const minorTotal = sum(TYPES.map(t => mtypes[t] * minorByType[t].total15));
@@ -190,7 +190,7 @@ export function evaluateKit(kit, cov) {
   };
 }
 
-// Without minor hubs: every major hub works its speakers on day trips (up to 8 h), as the station derivation
+// Without minor stations: every major station works its speakers on day trips (up to 8 h), as the station derivation
 // (stations_from_speakers.py); speakers beyond 8 h of every site stay unserved.
 function evaluateDayTrips(kit, cov) {
   const st = cov.stations, rows = st.sweep[String(st.T_maint_h)];
@@ -221,15 +221,15 @@ function evaluateDayTrips(kit, cov) {
 
 // Ranger setups, with the speakers fixed: what each costs and what it asks of the crews.
 export const SETUPS = [
-  { id: 'day', name: 'Major hubs only, day trips', kit: { hubs: false, caretaker: false },
-    pros: ['Crews sleep at home every night', 'Every hub is staffed, so all of them count for response'], cons: ['Many more staffed hubs', 'Speakers deep in the forest stay out of reach'] },
-  { id: 'h8', name: 'Major + minor hubs, one day out', kit: { hubs: true, tDay: 8, workDays: 2, caretaker: false, minorBuilding: 'shelter' },
-    pros: ['Rangers are back within four or five days', 'Reaches every speaker'], cons: ['Many major hubs where rivers and roads are sparse'] },
-  { id: 'h12', name: 'Major + minor hubs, a long day out', kit: { hubs: true, tDay: 12, workDays: 3, caretaker: false, minorBuilding: 'shelter' },
-    pros: ['Fewer major hubs', 'Three working days per stay'], cons: ['Long travel days on the river', 'Five- to six-day absences'] },
-  { id: 'h24', name: 'Few major hubs, two days out', kit: { hubs: true, tDay: 24, workDays: 5, caretaker: false, minorBuilding: 'shelter' },
-    pros: ['Fewest major hubs', 'Crews concentrated where supplies are'], cons: ['Nine-day trips: most field days are nights away', 'Slow repair when a speaker fails', 'More fuel per visit'] },
-  { id: 'care', name: 'Hubs + village caretakers + rented rooms', kit: { hubs: true, caretaker: true, minorBuilding: 'rented' },
+  { id: 'day', name: 'Major stations only, day trips', kit: { hubs: false, caretaker: false },
+    pros: ['Crews sleep at home every night', 'Every station is staffed, so all of them count for response'], cons: ['Many more staffed stations', 'Speakers deep in the forest stay out of reach'] },
+  { id: 'h8', name: 'Major + minor stations, one day out', kit: { hubs: true, tDay: 8, workDays: 2, caretaker: false, minorBuilding: 'shelter' },
+    pros: ['Rangers are back within four or five days', 'Reaches every speaker'], cons: ['Many major stations where rivers and roads are sparse'] },
+  { id: 'h12', name: 'Major + minor stations, a long day out', kit: { hubs: true, tDay: 12, workDays: 3, caretaker: false, minorBuilding: 'shelter' },
+    pros: ['Fewer major stations', 'Three working days per stay'], cons: ['Long travel days on the river', 'Five- to six-day absences'] },
+  { id: 'h24', name: 'Few major stations, two days out', kit: { hubs: true, tDay: 24, workDays: 5, caretaker: false, minorBuilding: 'shelter' },
+    pros: ['Fewest major stations', 'Crews concentrated where supplies are'], cons: ['Nine-day trips: most field days are nights away', 'Slow repair when a speaker fails', 'More fuel per visit'] },
+  { id: 'care', name: 'Stations + village caretakers + rented rooms', kit: { hubs: true, caretaker: true, minorBuilding: 'rented' },
     pros: ['Caretakers check speakers after each monthly test and do simple repairs: half the routine visits and half the repair trips', 'Rented rooms at health centres or schools cost little to set up'], cons: ['Depends on partners and caretakers', 'Stipends are a running people cost'] },
 ];
 export function evaluateSetups(kit, cov) {
