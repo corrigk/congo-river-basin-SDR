@@ -15,6 +15,7 @@ import { stepBar } from '../steps.js';
 import { level, rangeTo, threshold, paths, briefTable, value, PARAMS, CASES, areaKm2 } from './acoustics.js';
 import URB from '../../../analysis/data/urbanisation.json' with { type: 'json' };
 import PROF from '../../../analysis/data/profiles_pilot.json' with { type: 'json' };
+import CONTRAST from '../../../analysis/data/pilot_contrast.json' with { type: 'json' };
 import '../v2/v2.css';
 import '../conops/conops.css';
 import '../../sdr/sdr.css'; // shared controls: sliders, chips, buttons, legends
@@ -189,7 +190,7 @@ function draftsCard() {
 function soundStep() {
   const P = paths(S), thr = thrNow();
   const R = Object.fromEntries(Object.entries(P).map(([k, o]) => [k, rangeTo(thr, o)]));
-  return el('div', { class: 'cv-sound' }, controls(), el('div', { class: 'cv-main' }, profileCard(P.village, thr, R.village), terrainCard(thr, R.village), curveCard(P, thr, R)),
+  return el('div', { class: 'cv-sound' }, controls(), el('div', { class: 'cv-main' }, profileCard(P.village, thr, R.village), terrainCard(thr, R.village), contrastCard(), curveCard(P, thr, R)),
     el('div', { class: 'cv-side' }, resultsCard(R, thr), checkCard()));
 }
 const thrNow = () => S.ambient + value('margin_db') + (S.caseId === 'indoor' ? value('building_open_db') : 0);
@@ -350,6 +351,29 @@ function terrProfile(b, lv, thr, hb, spk) {
   hit.addEventListener('pointerleave', hideTip);
   return s;
 }
+
+// The pilot's contrast: Mbandaka (river town in the forest) and Kinshasa (megacity), same rules (pilot_contrast.py).
+function contrastCard() {
+  const [M, K] = CONTRAST.areas;
+  const rows = [
+    ['People (2041)', fmt(M.people), fmt(K.people)],
+    ['In urban centres', `${fmt(M.urban_share * 100)}%`, `${fmt(K.urban_share * 100)}%`],
+    ['People per km² of settlement', fmt(M.density), fmt(K.density)],
+    ['Village speakers (design rule: not in urban centres)', fmt(M.speakers), fmt(K.speakers)],
+    ['…reach of the people outside urban centres', `${M.heard_pct}%`, `${K.heard_pct}%`],
+    ['People per speaker', fmt(M.people_per_speaker), fmt(K.people_per_speaker)],
+    ['Installed, at the basin\'s mean gap-class cost', `$${fmt(M.usd / 1e6, 1)}M`, `$${fmt(K.usd / 1e6, 1)}M`],
+    ['Voice in the urban centres too: more speakers', `+${fmt(M.urban_speakers)}`, `+${fmt(K.urban_speakers)}`],
+    ['…people per speaker there', fmt(M.urban_people_per_speaker), fmt(K.urban_people_per_speaker)],
+  ];
+  return chartBlock('cv-contrast', 'Pilot and contrast: Mbandaka and Kinshasa', el('div', {},
+    el('table', { class: 'vtable' }, el('thead', {}, el('tr', {}, ['', M.name, K.name].map(h => el('th', { text: h })))),
+      el('tbody', {}, rows.map(r => el('tr', {}, el('th', { scope: 'row', text: r[0] }), el('td', { text: r[1] }), el('td', { text: r[2] }))))),
+    el('p', { class: 'cv-key' }, `Around Mbandaka a speaker reaches about ${fmt(M.people_per_speaker)} people; in Kinshasa's outskirts about ${fmt(K.people_per_speaker)}, and in its dense centre about ${fmt(K.urban_people_per_speaker)}. Voice is cheapest per person where people already have phones and radio, which is why the design leaves urban centres to them and spends on the villages.`),
+    el('p', { class: 'cv-note' }, tag('Modeled', 'proxy'), ` GRID3 blocks, 2041. Villages: ${CONTRAST.village_radius_m} m at night into forest. Urban centres: ${CONTRAST.town_radius_m} m, heard indoors with the windows open (${CONTRAST.town_threshold_db} dB over ${AMB_TOWN} dBA town noise); Kinshasa's traffic is likely louder, which shortens it. Terrain profiles for Kinshasa would need two more tile windows (Copernicus S05 E015, ETH canopy S06E015), not read yet.`)),
+  [['', M.name, K.name], ...rows]);
+}
+const AMB_TOWN = value('ambient_town_dba');
 
 function curveCard(P, thr, R) {
   const W = 680, H = 250, l = 46, rr = 14, t = 14, b = 30, max = 6000;

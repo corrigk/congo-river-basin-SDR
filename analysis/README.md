@@ -43,6 +43,8 @@ $PY scripts/pilot_profiles.py                             # 12 pilot speakers x 
 $PY scripts/stations_from_speakers.py                     # ranger stations derived from the speakers (X per station, 8 h trips)
 $PY scripts/build_infrastructure.py                       # OSM + gridfinder + HydroRIVERS in the basin (Stage 2; big raw files in SDR_RAW, default C:/Users/kevin/sdr-raw)
 $PY scripts/classify_gap.py                               # gap class A-E for every village speaker (needs site_speakers.py and build_infrastructure.py)
+$PY scripts/cap_design.py                                 # hazard-first speaker rollouts with their own hubs (Within the cap; then node scripts/cap-design.mjs)
+$PY scripts/pilot_contrast.py                             # Mbandaka and Kinshasa under the same speaker rules
 $PY scripts/sensor_priority.py                            # sensor risk per cell: fire, flood, mining (Stage 5; needs raw/firms and raw/ipis)
 $PY scripts/reachability.py                               # ranger reach: travel time from the nearest major hub, REACH(T) curves (Stage 4)
 $PY scripts/hubs_from_speakers.py                         # major and minor ranger hubs from the speakers (8 / 12 / 24 h to a minor hub); also writes rounds.json (rounds_routes.py)

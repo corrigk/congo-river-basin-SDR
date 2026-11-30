@@ -457,3 +457,36 @@ Verification (2026-11-21): production build; on a fresh origin over a throttled 
 service worker cached all 38 core files (7.6 MB) in about 5 s, and with the server stopped every page (Why, Today,
 Infrastructure & gaps, the Design steps, Crew rounds, Ranger reach, Sensor risk, How far a voice carries, Trades)
 rendered from the cache. At 1280×720 no page scrolls sideways; the Trades deck opens and steps with the arrow keys.
+
+## Within the cap (`#design/cap`)
+
+Team decision (brief v3): show the over-cap design and cost-constrained options side by side. `analysis/scripts/cap_design.py`
+rolls the village speakers out hazard-first (by grid cell: people heard per speaker × (1 + hazard)) and, for each share
+from 2% to 100%, re-derives the ranger hubs those speakers need (12 h to a minor hub), costs the speakers by gap class
+and puts a receiver in every village without a speaker yet, so S3-05 holds everywhere (`analysis/data/cap_chain.json`).
+The Trades engine costs each step (`design.chain.share`, with per-design hub settings `design.chain.kit`);
+`node scripts/cap-design.mjs` searches the steps × three hub options with the bare minimum's space segment:
+
+| Speakers built (hazard-first) | Speakers | People by voice | Default hubs | Lean hubs | Lean + caretakers, rented rooms |
+| --- | --- | --- | --- | --- | --- |
+| 5% | 7,380 | 16.3% | $305M | $281M | $279M |
+| 10% | 14,715 | 25.6% | $372M | $336M | $332M |
+| **15%** | **22,087** | **32.8%** | $434M | $388M | **$382M** |
+| 20% | 29,443 | 38.9% | $492M | $438M | $430M |
+| 50% | 73,649 | 62.0% | $836M | $737M | $717M |
+| 100% | 147,077 | 77.2% | $1,370M | $1,199M | $1,157M |
+
+**Within the cap: lean hubs with village caretakers and rented rooms, the first 15% of speakers (22,087, mean hazard
+0.34), 32.8% of rural and peri-urban people reached by voice, $381.6M ($296–574M)**, 208 major + 454 minor hubs; every
+Level 0 requirement met, the cap at 5% margin. Trades preset ★ Within the cap. The returns fall fast: the first 10% of
+speakers reach a quarter of the people, the last half adds 15 points for about $450M.
+
+## The pilot's contrast: Mbandaka and Kinshasa (on "How far a voice carries")
+
+`analysis/scripts/pilot_contrast.py`, GRID3 blocks, 2041, no new downloads (`analysis/data/pilot_contrast.json`).
+Mbandaka (0.7° × 0.6° around the town): 413k people, 70% in urban centres; 148 village speakers reach 86% of the other
+124k, about 720 people each. Kinshasa (0.5° × 0.4°): 13.1M, 86% in urban centres; 592 speakers reach 99% of the other
+1.9M, about 3,100 each; voice in the urban centres too would take 450 more, about 25,000 people each (675 m heard
+indoors with windows open over 55 dBA town noise; Kinshasa's traffic is likely louder). Voice is cheapest per person
+where phones and radio already reach, which is why the design leaves urban centres to them. Terrain profiles for
+Kinshasa would need two more tile windows (Copernicus S05 E015, ETH canopy S06E015), not read.

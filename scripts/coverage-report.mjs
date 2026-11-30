@@ -46,6 +46,11 @@ for (const b of ['high', 'base', 'low']) console.log(`  ${b.padEnd(4)}: voice ${
 console.log(`  rollout: first tenth mean hazard ${SP.rollout.first_tenth_mean_hazard} vs ${SP.rollout.all_mean_hazard} for all speakers`);
 console.log(`  by year: ${Object.entries(SP.by_year).map(([y, v]) => `${y} ${v.t1.toLocaleString('en-US')}`).join(', ')}`);
 
+const CC = read('analysis/data/cap_chain.json'), PCN = read('analysis/data/pilot_contrast.json');
+console.log('\n== Within the cap (cap_design.py): hazard-first rollouts');
+for (const s of CC.shares) console.log(`  ${String(Math.round(s.share * 100)).padStart(3)}%: ${s.speakers.toLocaleString('en-US')} speakers reach ${s.heard_pct}% (hazard ${s.hazard}), install $${(s.usd / 1e6).toFixed(0)}M, receivers ${s.receivers.toLocaleString('en-US')}`);
+console.log('  (costs with hubs: node scripts/cap-design.mjs)');
+for (const a of PCN.areas) console.log(`== Pilot contrast, ${a.name}: ${a.people.toLocaleString('en-US')} people, ${(a.urban_share * 100).toFixed(0)}% urban; ${a.speakers} speakers reach ${a.heard_pct}% (${a.people_per_speaker} each); urban by voice +${a.urban_speakers} (${a.urban_people_per_speaker} each)`);
 const GPS = read('analysis/data/gaps.json'), INF = read('analysis/data/infrastructure_layers.json');
 console.log(`\n== Existing infrastructure (build_infrastructure.py): power observed ${INF.stats.power_observed_km.toLocaleString('en-US')} km, predicted ${INF.stats.power_predicted_km.toLocaleString('en-US')} km, roads ${INF.stats.roads_km.toLocaleString('en-US')} km, rivers ${INF.stats.rivers_km.toLocaleString('en-US')} km, ${INF.stats.towers} masts and towers, structures ${JSON.stringify(INF.stats.structures)}`);
 console.log(`== Gap classes (classify_gap.py): ${Object.entries(GPS.totals).map(([k, v]) => `${k} ${v.toLocaleString('en-US')}`).join(', ')}; reuse ${(GPS.reuse * 100).toFixed(1)}%; $${(GPS.usd / 1e6).toFixed(0)}M (flat $${(GPS.usd_flat / 1e6).toFixed(0)}M)`);

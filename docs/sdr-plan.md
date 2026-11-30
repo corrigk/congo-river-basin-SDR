@@ -38,6 +38,13 @@ step keeping the one before it faintly and animating the links in. Speakers come
 (`site_speakers.py`, hazard-first rollout), stations from the speakers (`stations_from_speakers.py`), and the network
 step uses those stations. Stage 3 (GRID3) replaces the proxy with no page change.
 
+## Within the cap and the Kinshasa contrast, 2026-11-30
+
+The cost-constrained option the team asked for: hazard-first speaker rollouts with their own hubs, costed by the
+Trades engine. Most within $400M: lean hubs + caretakers + rented rooms, the first 15% of speakers, 32.8% of rural and
+peri-urban people by voice, $381.6M (preset ★ Within the cap; page "Within the cap"). The pilot's Kinshasa contrast is
+on "How far a voice carries".
+
 ## Stage 6: integrated and verified, 2026-11-21
 
 The Design chain feeds the S-3 network step and Trades: ranger hubs ($588M), village speakers at their gap-class cost
