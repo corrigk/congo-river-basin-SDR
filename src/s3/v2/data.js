@@ -3,7 +3,7 @@
 import core from './data/core.json';
 
 export const D = core;
-const loaders = import.meta.glob(['./data/geo.json', './data/grid.json', './data/pop-*.json', './data/stations-*.json', './data/hazards.json', './data/today.json', './data/coverage.json', './data/rounds.json', './data/reach.json', './data/sensor_priority.json', './data/infrastructure_layers.json', './data/gaps.json'], { import: 'default' });
+const loaders = import.meta.glob(['./data/geo.json', './data/grid.json', './data/pop-*.json', './data/stations-*.json', './data/hazards.json', './data/today.json', './data/coverage.json', './data/rounds.json', './data/reach.json', './data/sensor_priority.json', './data/infrastructure_layers.json', './data/gaps.json', './data/cap_chain.json'], { import: 'default' });
 const cache = new Map();
 const load = name => {
   if (!cache.has(name)) cache.set(name, loaders[`./data/${name}.json`]().catch(e => { cache.delete(name); throw e; }));
@@ -20,7 +20,8 @@ export const reach = () => load('reach'); // ranger reach: travel time from the 
 export const rounds = () => load('rounds');
 export const sensorPriority = () => load('sensor_priority');
 export const infra = () => load('infrastructure_layers'); // existing infrastructure (build_infrastructure.py)
-export const gaps = () => load('gaps'); // gap class of every village speaker (classify_gap.py) // sensor risk per cell (sensor_priority.py) // showcase major hubs and their crews' routes (crew rounds)
+export const gaps = () => load('gaps');
+export const capChain = () => load('cap_chain'); // hazard-first speaker rollouts with their hubs (cap_design.py) // gap class of every village speaker (classify_gap.py) // sensor risk per cell (sensor_priority.py) // showcase major hubs and their crews' routes (crew rounds)
 
 // first_covered_b64: little-endian Uint16 per cell, the index of the first station that covers it (65535 = never).
 const firstCache = new Map();

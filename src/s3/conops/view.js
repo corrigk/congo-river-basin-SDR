@@ -531,7 +531,7 @@ function renderKit() {
         : `over 15 years on day trips only; ${fmt(P.unserved)} speakers deep in the forest are left out.` })),
     spec, cmp, tiers, access, compare,
     el('p', { class: 'co-note' }, `Minor hubs are empty most of the time, so only the ${fmt(P.nMajor)} major hubs count for the 1-hour response in the S-3 network. The map shows the default design (a long day out); the numbers follow your settings.`),
-    el('div', { class: 'co-chain' }, el('button', { class: 'sd-btn', 'data-co-step': 'rounds', text: "Watch the crews' year →" }), el('button', { class: 'sd-btn', 'data-co-step': 'reach', text: 'How fast rangers reach people →' }), el('span', { text: 'A year of one major hub\'s crews, day by day, with these settings: who is travelling, who is staying at a minor hub, how long a repair waits.' })),
+    el('div', { class: 'co-chain' }, el('button', { class: 'sd-btn', 'data-co-step': 'rounds', text: "Watch the crews' year →" }), el('button', { class: 'sd-btn', 'data-co-step': 'reach', text: 'How fast rangers reach people →' }), el('button', { class: 'sd-btn', 'data-co-step': 'cap', text: 'What fits the $400M cap →' }), el('span', { text: 'A year of one major hub\'s crews, day by day, with these settings: who is travelling, who is staying at a minor hub, how long a repair waits.' })),
     el('p', { class: 'co-hint' }, 'Press ', el('kbd', { text: '→' }), ' to wire the major hubs to the satellites and hubs.'));
 }
 
@@ -850,7 +850,7 @@ function costChart() {
   if (Math.abs(d) >= 0.5) svText(s, { x: W - 8, y: 14, 'text-anchor': 'end', class: d > 0 ? 'sub co-up' : 'sub co-down' }, `${d > 0 ? '+' : '−'}${fmtM(Math.abs(d))} vs baseline`);
   const legend = el('div', { class: 'v2-legend co-costlegend' }, R.lines.map(l => el('span', {}, el('i', { style: `background:var(${LINE_COL[l.k] || '--neu-4'})` }), `${l.name.replace(/ \(.*\)/, '')} ${fmtM(l.base)}`)));
   const rows = [['Line', 'Low', 'Base', 'High'], ...R.lines.map(l => [l.name, fmtM(l.low), fmtM(l.base), fmtM(l.high)]), ['Total', fmtM(R.total.low), fmtM(R.total.base), fmtM(R.total.high)]];
-  return chartBlock('co-cost', '15-year cost range', el('div', {}, s, legend), rows);
+  return chartBlock('co-cost', '15-year cost range', el('div', {}, s, legend, S.mode === 'alerts' ? el('button', { class: 'v2-link', 'data-co-step': 'cap', text: 'What part of this fits the $400M cap →' }) : null), rows);
 }
 
 function curveChart() {

@@ -64,6 +64,7 @@ def main():
     cell = np.array([pos.get(int(round((la - P["lat0"]) / res)) * nx + int(round((lo - P["lon0"]) / res)), -1) for lo, la in zip(lon, lat)])
     ok = cell >= 0
     per_cell = np.zeros((len(idx), 5)); np.add.at(per_cell, cell[ok], w[ok])
+    np.save(os.path.join(RAW, "infra", "speaker_class_per_cell.npy"), per_cell)   # speakers per class per grid cell (cap_design.py)
     country = np.array(P["cells"]["country"]); cc = np.where(ok, country[np.maximum(cell, 0)], "?")
     by_country = {}
     for c in sorted(set(cc)):

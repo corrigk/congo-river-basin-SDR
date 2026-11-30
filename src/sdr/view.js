@@ -1,8 +1,8 @@
 // SDR workbench tab: configure the system with catalog equipment (left), and read what it delivers, costs and risks
 // (right) on six tabs: Overview, Cost over time, Decide, Explore (optimizer + Pareto cloud), Sensitivity, Catalog.
 // Designs are saved in the browser and exported/imported as JSON files to share through git (designs/ folder).
-import { D, stations as loadStations, YEARS, coverage as loadCoverage, gaps as loadGaps } from '../s3/v2/data.js';
-import { chainCtx } from './chain.js';
+import { D, stations as loadStations, YEARS, coverage as loadCoverage, gaps as loadGaps, capChain as loadCap } from '../s3/v2/data.js';
+import { chainCtx, SHARES } from './chain.js';
 import { SHARED, DEFAULT_KIT } from '../s3/coverage/stationkit.js';
 import { el, seg, fmt, sv, svText, chartBlock, showTip, hideTip, kv, card } from '../s3/v2/ui.js';
 import { evaluateDesign, DEFAULT_DESIGN, DEFAULT_WEIGHTS, CRITERIA, CAP_MUSD, LIFE, START_YEAR, KNOBS, FAIL_CASES } from './engine.js';
@@ -51,7 +51,7 @@ export async function mount(host, opts = {}) {
   root.replaceChildren(el('div', { class: 'v2-loading', text: 'Loading the SDR workbench…' }));
   ctx = { D, Y: {} };
   await ensureYear(S.d.year);
-  [chainData.cov, chainData.gaps] = await Promise.all([loadCoverage(), loadGaps()]);
+  [chainData.cov, chainData.gaps, chainData.cap] = await Promise.all([loadCoverage(), loadGaps(), loadCap()]);
   root.replaceChildren(el('div', { class: 'sd' },
     el('div', { class: 'sd-head' },
       el('div', { class: 'sd-titles' }, el('span', { class: 'sd-kicker', text: 'SDR · decision workbench' }), el('h2', { class: 'sd-title', text: 'Design the system, then defend it' })),
@@ -69,9 +69,9 @@ export function present(i) {
 
 async function ensureYear(y) { if (!ctx.Y[y]) ctx.Y[y] = await loadStations(y); }
 // The Design tab's chain (ranger hubs, village speakers), with the station design's current settings.
-const chainData = { cov: null, gaps: null };
+const chainData = { cov: null, gaps: null, cap: null };
 function update() {
-  if (chainData.cov && chainData.gaps) ctx.chain = chainCtx(chainData.cov, chainData.gaps, SHARED.kit || DEFAULT_KIT());
+  if (chainData.cov && chainData.gaps) ctx.chain = chainCtx(chainData.cov, chainData.gaps, { ...(SHARED.kit || DEFAULT_KIT()), ...(S.d.chain?.kit || {}) }, chainData.cap, S.d.chain?.share ?? 1);
   R = evaluateDesign(ctx, S.d, { withFails: true });
   persist();
   renderAll();
@@ -148,7 +148,10 @@ function renderCfg() {
   fill($('.sd-cfg'), 
     el('h3', { class: 'sd-h', text: 'Design chain (Design tab)' }),
     chainSeg('Ranger stations', 'stations', [['srr', 'SRR stations'], ['hubs', 'Ranger hubs']], d.chain?.stations === 'hubs' ? `${ctx.chain?.hubs.label ?? 'the hub design'}, from What's at a station; the station slider is set by it` : null),
-    chainSeg('Alert endpoints', 'alerts', [['receivers', 'Receivers only'], ['speakers', 'Village speakers + receivers']], d.chain?.alerts === 'speakers' ? `${(ctx.chain?.speakers.n ?? 0).toLocaleString('en-US')} speakers at their gap-class cost, receivers in the hamlets they miss` : null),
+    chainSeg('Alert endpoints', 'alerts', [['receivers', 'Receivers only'], ['speakers', 'Village speakers + receivers']], d.chain?.alerts === 'speakers' ? `${(ctx.chain?.speakers.n ?? 0).toLocaleString('en-US')} speakers at their gap-class cost, reaching ${ctx.chain?.speakers.heardPct ?? '?'}% of rural and peri-urban people; receivers everywhere else` : null),
+    d.chain?.alerts === 'speakers' || d.chain?.stations === 'hubs' ? el('div', { class: 'sd-num' }, el('div', { class: 'sd-num-h' }, el('span', { text: 'Speakers built (hazard-first)' }), el('b', { text: `${Math.round((d.chain?.share ?? 1) * 100)}%` })),
+      seg(SHARES.map(s => [s, `${Math.round(s * 100)}`]), d.chain?.share ?? 1, v => setD({ chain: { ...(d.chain || {}), share: v } }), 'Share of speakers built'),
+      el('small', { text: 'The hubs are re-derived for just these speakers; villages without one yet get a receiver' })) : null,
     el('h3', { class: 'sd-h', text: 'Sizing' }),
     segs('Population year', 'year', YEARS),
     slider('Ranger stations', 'n', 2, Math.min(200, nMax), 1, '', 'Placed in the SRR optimizer\'s order (mix of reach goals)'),

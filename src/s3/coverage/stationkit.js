@@ -118,7 +118,8 @@ function workload(kit, r, row, speakers, F = { stayR: 1, stayRep: 1, dayR: 1, da
 // cov: coverage.json (its hubs and stations). Returns the hub design, its capacity, how many, and its cost.
 export function evaluateKit(kit, cov) {
   if (!kit.hubs) return evaluateDayTrips(kit, cov);
-  const H = cov.hubs, rows = H.sweep[String(kit.tDay)], speakers = H.speakers;
+  // a partial rollout (cap_chain.json) is derived for 12 h trips only: use it whatever the setting
+  const H = cov.hubs, rows = H.sweep[String(kit.tDay)] || Object.values(H.sweep)[0], speakers = H.speakers;
   const at = X => ({ s: interp(rows, X, 'share_direct'), td: interp(rows, X, 't_direct_h'), tdep: interp(rows, X, 't_dep_h'), tl: interp(rows, X, 't_loc_h') });
   let X = 500, r = at(X), w;
   const F = seasonFactors(kit, H.trip_modes);
